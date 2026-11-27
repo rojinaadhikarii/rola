@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFBF4">
+<title>Rola — Beauty, on your terms.</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;450;500;600&display=swap"
+rel="stylesheet">
+
+<style>
+:root {
+  --ink: #11120D;
+  --olive: #565449;
+  --bone: #D8CFBC;
+  --paper: #FFFBF4;
+  --line: #D8CFBC;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "DM Sans", Arial, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 5px;
+}
+
+header {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 6%;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 500;
+  letter-spacing: -3px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.text-button {
+  background: none;
+  border: none;
+  color: var(--olive);
+  padding: 8px 0;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.text-button:hover { color: var(--ink); }
+
+.count {
+  margin-left: 5px;
+  font-size: 12px;
+  background: #D8CFBC65;
+  border-radius: 50%;
+  padding: 3px 7px;
+}
+
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 0 6%;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.hero {
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding: 65px 0;
+}
+
+h1 {
+  font-size: clamp(68px, 7.4vw, 112px);
+  line-height: .92;
+  letter-spacing: -4px;
+  margin: 26px 0;
+}
+
+h1 em {
+  font-weight: 400;
+  color: var(--olive);
+}
+
+.hero-copy {
+  max-width: 410px;
+  color: var(--olive);
+  line-height: 1.85;
+}
+
+.primary, .secondary {
+  min-height: 50px;
+  padding: 14px 24px;
+  border-radius: 6px;
+  transition:
+    transform .3s var(--ease),
+    background .3s,
+    box-shadow .3s;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.primary:hover {
+  background: var(--olive);
+  box-shadow: 0 5px 15px #11120D12;
+  transform: translateY(-2px);
+}
+
+.secondary {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.secondary:hover { background: #D8CFBC45; }
+
+.primary:active, .secondary:active { transform: scale(.98); }
+
+.hero .primary { margin: 13px 0 17px; }
+
+.small {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--olive);
+}
+
+.hero-art {
+  position: relative;
+  min-height: 480px;
+  border-radius: 160px 160px 12px 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 25% 15%, #FFFBF4BB, transparent 60%),
+    linear-gradient(135deg, #D8CFBC, #BDB39F);
+}
+
+.hero-art svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+
+.art-note {
+  position: absolute;
+  bottom: 27px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--olive);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.values-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 23px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--olive);
+  font-size: 14px;
+}
+
+.section {
+  padding: 70px 0;
+  scroll-margin-top: 30px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+h2 {
+  font-size: clamp(40px, 4.5vw, 64px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  margin: 16px 0;
+}
+
+.section-description {
+  color: var(--olive);
+  line-height: 1.8;
+  max-width: 520px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 15px;
+}
+
+.category {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  border-radius: 9px;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    transform .45s var(--ease),
+    box-shadow .45s var(--ease);
+}
+
+.category:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 25px #11120D0B;
+}
+
+.category-visual {
+  height: 185px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.category-symbol {
+  font-family: var(--serif);
+  font-size: 95px;
+  font-style: italic;
+  color: var(--olive);
+  opacity: .75;
+  transition: transform .6s var(--ease);
+}
+
+.category:hover .category-symbol {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.category-name {
+  display: block;
+  padding: 19px 17px;
+  font-size: 16px;
+}
+
+.story {
+  background: #D8CFBC48;
+  padding: 45px;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12%;
+  align-items: center;
+  margin-bottom: 65px;
+}
+
+.story p { color: var(--olive); line-height: 1.85; }
+
+.results-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 23px 0 30px;
+}
+
+.summary span {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-size: 13px;
+  color: var(--olive);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.product-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.product-art {
+  position: relative;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  background: var(--surface, #E8E0D0);
+}
+
+.product-monogram {
+  font-family: var(--serif);
+  font-style: italic;
+  color: #56544980;
+  font-size: 115px;
+}
+
+.save-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #FFFBF4D9;
+  border: 1px solid #FFFBF4;
+  color: var(--ink);
+  font-size: 23px;
+  transition: transform .25s var(--ease);
+}
+
+.save-button:hover { transform: scale(1.1); }
+.save-button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.product-body { padding: 25px; }
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--olive);
+  text-transform: uppercase;
+}
+
+.product-card h3 {
+  font-size: 30px;
+  line-height: 1.08;
+  margin: 13px 0;
+}
+
+.product-meta { font-size: 14px; color: var(--olive); line-height: 1.7; }
+
+details {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  margin-top: 22px;
+}
+
+summary { cursor: pointer; font-size: 14px; }
+details p { color: var(--olive); font-size: 14px; line-height: 1.8; }
+
+.empty {
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  line-height: 1.8;
+  color: var(--olive);
+}
+
+footer {
+  padding: 28px 6%;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 25px;
+  font-size: 13px;
+  color: var(--olive);
+}
+
+dialog {
+  width: min(690px, calc(100% - 24px));
+  max-height: 91dvh;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+dialog[open] { animation: modal-in .4s var(--ease); }
+
+dialog::backdrop {
+  background: #11120D75;
+  backdrop-filter: blur(8px);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.close {
+  background: none;
+  border: none;
+  color: var(--olive);
+  padding: 4px 9px;
+  font-size: 30px;
+}
+
+.progress {
+  display: flex;
+  gap: 7px;
+  margin: 20px 0 25px;
+}
+
+.progress span {
+  height: 3px;
+  flex: 1;
+  background: var(--bone);
+  transition: background .3s;
+}
+
+.progress span.active { background: var(--ink); }
+
+.step h2 { font-size: 44px; }
+.step > p { color: var(--olive); line-height: 1.75; }
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin: 25px 0;
+}
+
+.option { position: relative; }
+
+.option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.option label {
+  display: block;
+  height: 100%;
+  min-height: 74px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+  cursor: pointer;
+  transition:
+    background .25s,
+    color .25s,
+    transform .3s var(--ease);
+}
+
+.option label:hover {
+  background: #D8CFBC35;
+  transform: translateY(-2px);
+}
+
+.option input:checked + label {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.option input:focus-visible + label {
+  outline: 2px solid var(--olive);
+  outline-offset: 4px;
+}
+
+.option label small {
+  display: block;
+  font-size: 13px;
+  margin-top: 7px;
+  opacity: .8;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+  padding-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.budget {
+  font-family: var(--serif);
+  font-size: 76px;
+  margin: 22px 0 10px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--ink);
+  margin: 22px 0;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--olive);
+  font-size: 13px;
+}
+
+#shelf { width: min(1050px, calc(100% - 24px)); }
+#shelf .product-grid { margin: 25px 0; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 30px);
+  border-radius: 8px;
+  padding: 13px 20px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 14px;
+  z-index: 10;
+}
+
+.enter { animation: enter .6s var(--ease) both; }
+
+.product-card {
+  animation: enter .6s var(--ease) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(15px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 950px) {
+  .category-grid { grid-template-columns: repeat(3, 1fr); }
+  .hero { gap: 30px; }
+  .hero-art { min-height: 430px; }
+  h1 { font-size: 85px; }
+}
+
+@media (max-width: 650px) {
+  header { height: 82px; }
+  nav { gap: 18px; }
+  .hero { grid-template-columns: 1fr; padding: 45px 0; }
+  h1 { font-size: 80px; }
+  .hero-art { min-height: 330px; }
+  .values-strip { flex-direction: column; gap: 13px; }
+  .category-grid { grid-template-columns: 1fr 1fr; }
+  .category-visual { height: 145px; }
+  .section { padding: 50px 0; }
+  .story { grid-template-columns: 1fr; padding: 27px; gap: 8px; }
+  .section-head, .results-header { align-items: start; flex-direction: column; }
+  .product-grid { grid-template-columns: 1fr; }
+  dialog { padding: 23px; }
+  .step h2 { font-size: 39px; }
+  footer { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<header>
+  <a class="logo" href="./" aria-label="Rola home">rola.</a>
+  <nav aria-label="Main navigation">
+    <a class="text-button" href="#explore">Explore</a>
+    <button class="text-button" id="open-shelf">
+      Your shelf <span class="count" id="shelf-count">0</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="enter">
+      <p class="eyebrow">Your preferences. Your possibilities.</p>
+      <h1>A little<br>more <em>you.</em></h1>
+      <p class="hero-copy">
+        We value what you value. Find beauty and skincare
+        worth exploring, guided by what matters to you.
+      </p>
+      <button class="primary" data-start>Find your edit</button>
+      <p class="small">A few thoughtful questions. A place to start.</p>
+    </div>
+
+    <div class="hero-art enter" style="animation-delay:120ms">
+      <svg viewBox="0 0 500 500" role="img"
+        aria-label="Abstract illustration of beauty products in neutral tones">
+        <defs>
+          <linearGradient id="bottle" x1="0" x2="1">
+            <stop stop-color="#AE9172"/>
+            <stop offset=".5" stop-color="#E3CBAE"/>
+            <stop offset="1" stop-color="#BA9D7F"/>
+          </linearGradient>
+          <linearGradient id="dark" x1="0" x2="1">
+            <stop stop-color="#11120D"/>
+            <stop offset=".6" stop-color="#565449"/>
+            <stop offset="1" stop-color="#23241B"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="260" cy="398" rx="170" ry="24"
+          fill="#565449" opacity=".14"/>
+        <g transform="rotate(-10 210 260)">
+          <rect x="140" y="146" width="115" height="231"
+            rx="15" fill="url(#bottle)"/>
+          <rect x="148" y="85" width="99" height="72"
+            rx="7" fill="url(#dark)"/>
+          <rect x="151" y="173" width="5" height="169"
+            rx="2" fill="#FFFBF4" opacity=".3"/>
+          <text x="198" y="270" text-anchor="middle"
+            font-family="Georgia" font-size="38" fill="#11120D">rola.</text>
+          <text x="198" y="298" text-anchor="middle"
+            font-family="Arial" font-size="9" letter-spacing="3"
+            fill="#565449">DAILY RITUALS</text>
+        </g>
+        <g transform="rotate(12 330 300)">
+          <rect x="285" y="249" width="105" height="128"
+            rx="15" fill="#EAE1D0"/>
+          <rect x="282" y="222" width="111" height="40"
+            rx="8" fill="#565449"/>
+          <text x="337" y="330" text-anchor="middle"
+            font-family="Georgia" font-size="34" fill="#565449">r.</text>
+        </g>
+      </svg>
+      <span class="art-note">BEAUTY, ON YOUR TERMS.</span>
+    </div>
+  </section>
+
+  <div class="values-strip">
+    <span>Consider your options</span>
+    <span>Understand the shortlist</span>
+    <span>Keep what speaks to you</span>
+  </div>
+
+  <section class="section" id="explore">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Room for every ritual</p>
+        <h2>Where shall we begin?</h2>
+      </div>
+      <p class="section-description">
+        Your everyday essentials or something new.
+        Choose a category to make it personal.
+      </p>
+    </div>
+    <div class="category-grid" id="categories"></div>
+  </section>
+
+  <section class="section" id="results" hidden aria-labelledby="result-title">
+    <div class="results-header">
+      <div>
+        <p class="eyebrow">A considered starting point</p>
+        <h2 id="result-title" tabindex="-1">Your personal edit.</h2>
+        <p class="section-description" id="result-description"></p>
+      </div>
+      <button class="secondary" id="refine">Refine your edit</button>
+    </div>
+
+    <div class="summary" id="summary"></div>
+    <div class="product-grid" id="products"></div>
+
+    <p class="small" style="margin-top:25px">
+      Illustrative starter catalog · Approximate US prices ·
+      Decorative artwork, not product packaging.
+      Check current ingredients, instructions, price, and availability
+      with the manufacturer.
+    </p>
+  </section>
+
+  <section class="story" id="approach">
+    <div>
+      <p class="eyebrow">The Rola philosophy</p>
+      <h2>We value<br>what you value.</h2>
+    </div>
+    <div>
+      <p>
+        Beauty is personal. Your choices should have room for
+        your preferences, your routine, and your budget.
+      </p>
+      <p>
+        Rola helps you narrow the search and understand why an
+        option appears. Save possibilities to your shelf and
+        come back when you’re ready.
+      </p>
+      <p class="small">
+        This prototype filters an illustrative catalog by category,
+        product type, and budget. It does not assess your skin,
+        predict tolerability, or establish product effectiveness.
+        Scientific validation and verified product data are still needed.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>rola. &nbsp; Beauty, on your terms.</span>
+  <span>Independent discovery prototype</span>
+</footer>
+
+<dialog id="consult" aria-labelledby="question-title">
+  <form id="consult-form">
+    <div class="modal-header">
+      <span class="eyebrow">Let’s make it personal</span>
+      <button class="close" type="button" id="close-consult"
+        aria-label="Close consultation">×</button>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <p class="small" id="step-count"></p>
+    <div class="step" id="step"></div>
+    <div class="modal-footer">
+      <button type="button" class="text-button" id="back">Back</button>
+      <button type="submit" class="primary" id="next">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="shelf" aria-labelledby="shelf-title">
+  <div class="modal-header">
+    <span class="eyebrow">Keep your possibilities close</span>
+    <button class="close" type="button" id="close-shelf"
+      aria-label="Close shelf">×</button>
+  </div>
+  <h2 id="shelf-title">Your shelf.</h2>
+  <p class="small">
+    Saved on this browser only. Other people using this browser
+    may see these products. Photos and health information are not collected.
+  </p>
+  <div id="shelf-products" class="product-grid"></div>
+  <button class="text-button" id="clear-shelf">Clear saved products</button>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = (selector) => document.querySelector(selector);
+
+const categories = {
+  skincare: {
+    name: "Skincare", symbol: "s.", surface: "#E4DFD1",
+    types: ["Cleanser", "Moisturizer", "Serum"]
+  },
+  makeup: {
+    name: "Makeup", symbol: "m.", surface: "#DDCDBD",
+    types: ["Foundation", "Mascara", "Lip color"]
+  },
+  body: {
+    name: "Body", symbol: "b.", surface: "#DDD7C6",
+    types: ["Body wash", "Body lotion"]
+  },
+  hair: {
+    name: "Hair", symbol: "h.", surface: "#D3D4C8",
+    types: ["Shampoo", "Conditioner", "Styling"]
+  },
+  fragrance: {
+    name: "Fragrance", symbol: "f.", surface: "#E4D8C8",
+    types: ["Fresh", "Floral", "Warm"]
+  }
+};
+
+// Editorial sample data. Verify current variants, claims,
+// prices and ingredients before using this in a real study.
+const catalog = [
+  ["s1", "skincare", "Cleanser", "CeraVe", "Hydrating Facial Cleanser", 16],
+  ["s2", "skincare", "Cleanser", "Cetaphil", "Gentle Skin Cleanser", 15],
+  ["s3", "skincare", "Moisturizer", "CeraVe", "Moisturizing Cream", 20],
+  ["s4", "skincare", "Moisturizer", "Vanicream", "Daily Facial Moisturizer", 15],
+  ["s5", "skincare", "Serum", "The Ordinary", "Hyaluronic Acid 2% + B5", 10],
+  ["m1", "makeup", "Foundation", "L’Oréal Paris", "True Match", 14],
+  ["m2", "makeup", "Foundation", "Maybelline", "Fit Me Matte + Poreless", 10],
+  ["m3", "makeup", "Mascara", "Maybelline", "Lash Sensational", 13],
+  ["m4", "makeup", "Lip color", "Clinique", "Almost Lipstick", 25],
+  ["b1", "body", "Body wash", "Dove", "Sensitive Skin Body Wash", 10],
+  ["b2", "body", "Body lotion", "CeraVe", "Daily Moisturizing Lotion", 16],
+  ["b3", "body", "Body lotion", "Eucerin", "Advanced Repair Lotion", 14],
+  ["h1", "hair", "Shampoo", "Vanicream", "Shampoo", 12],
+  ["h2", "hair", "Conditioner", "Vanicream", "Conditioner", 12],
+  ["h3", "hair", "Styling", "Moroccanoil", "Treatment Original · 25 mL", 18],
+  ["f1", "fragrance", "Fresh", "Dolce & Gabbana", "Light Blue EDT · 50 mL", 100],
+  ["f2", "fragrance", "Floral", "Marc Jacobs", "Daisy EDT · 50 mL", 110],
+  ["f3", "fragrance", "Warm", "Billie Eilish", "Eilish EDP · 30 mL", 55]
+].map(([id, category, type, brand, name, price]) => ({
+  id, category, type, brand, name, price
+}));
+
+let saved = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem("rola-shelf-v2") || "[]");
+  if (Array.isArray(stored)) {
+    saved = [...new Set(stored)].filter(id =>
+      catalog.some(product => product.id === id)
+    );
+  }
+} catch {}
+
+let step = 0;
+let preferences = {
+  category: "skincare",
+  type: "Any",
+  budget: 40
+};
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function notify(message) {
+  $("#toast").textContent = message;
+  $("#toast").hidden = false;
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => $("#toast").hidden = true, 2600);
+}
+
+function updateCount() {
+  $("#shelf-count").textContent = saved.length;
+}
+
+function persistShelf() {
+  try {
+    localStorage.setItem("rola-shelf-v2", JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+$("#categories").innerHTML = Object.entries(categories).map(([key, item]) => `
+  <button class="category" data-category="${key}">
+    <span class="category-visual" style="--surface:${item.surface}">
+      <span class="category-symbol" aria-hidden="true">${item.symbol}</span>
+    </span>
+    <span class="category-name">${item.name}</span>
+  </button>
+`).join("");
+
+function radioOptions(name, choices, selected) {
+  return `<div class="options">${choices.map(([value, label, subtitle], index) => `
+    <div class="option">
+      <input
+        type="radio"
+        id="${name}-${index}"
+        name="${name}"
+        value="${escapeHTML(value)}"
+        ${selected === value ? "checked" : ""}
+        required
+      >
+      <label for="${name}-${index}">
+        ${escapeHTML(label)}
+        ${subtitle ? `<small>${escapeHTML(subtitle)}</small>` : ""}
+      </label>
+    </div>
+  `).join("")}</div>`;
+}
+
+function rememberStep() {
+  const data = new FormData($("#consult-form"));
+
+  if (step === 0) {
+    const category = data.get("category");
+    if (category && category !== preferences.category) {
+      preferences.category = category;
+      preferences.type = "Any";
+    }
+  }
+
+  if (step === 1 && data.has("type")) {
+    preferences.type = data.get("type");
+  }
+
+  if (step === 2 && data.has("budget")) {
+    preferences.budget = Number(data.get("budget"));
+  }
+}
+
+function renderStep(moveFocus = false) {
+  $("#step-count").textContent = `Step ${step + 1} of 3`;
+
+  document.querySelectorAll(".progress span").forEach((bar, index) => {
+    bar.classList.toggle("active", index <= step);
+  });
+
+  $("#back").style.visibility = step ? "visible" : "hidden";
+  $("#next").textContent = step === 2 ? "See your edit" : "Continue";
+
+  const category = categories[preferences.category];
+
+  if (step === 0) {
+    $("#step").innerHTML = `
+      <h2 id="question-title" tabindex="-1">What brings you here today?</h2>
+      <p>A daily essential, a new ritual, or a little discovery.</p>
+      ${radioOptions(
+        "category",
+        Object.entries(categories).map(([key, item]) => [key, item.name]),
+        preferences.category
+      )}
+    `;
+  }
+
+  if (step === 1) {
+    $("#step").innerHTML = `
+      <h2 id="question-title" tabindex="-1">${
+        preferences.category === "fragrance"
+          ? "What kind of scent draws you in?"
+          : "What are you looking for?"
+      }</h2>
+      <p>Let’s narrow your ${category.name.toLowerCase()} edit.</p>
+      ${radioOptions(
+        "type",
+        [["Any", "Open to exploring"], ...category.types.map(type => [type, type])],
+        preferences.type
+      )}
+      <p class="small">${
+        preferences.category === "fragrance"
+          ? "Scent families are broad editorial descriptions. Try a fragrance on your skin before deciding."
+          : "This step selects a product type. It does not assess skin or hair needs."
+      }</p>
+    `;
+  }
+
+  if (step === 2) {
+    $("#step").innerHTML = `
+      <h2 id="question-title" tabindex="-1">What feels comfortable?</h2>
+      <p>Your budget sets the boundary. You can change it anytime.</p>
+      <div class="budget">
+        <output id="budget-value" for="budget">$${preferences.budget}</output>
+      </div>
+      <label class="small" for="budget">Maximum price per item, in US dollars</label>
+      <input id="budget" name="budget" type="range"
+        min="5" max="150" step="1" value="${preferences.budget}">
+      <div class="range-labels"><span>$5</span><span>$150</span></div>
+      <p class="small" style="margin-top:25px">
+        Approximate prices. Sizes and retailer prices vary.
+        No payment information needed.
+      </p>
+    `;
+
+    $("#budget").addEventListener("input", event => {
+      $("#budget-value").textContent = `$${event.target.value}`;
+    });
+  }
+
+  $("#step").classList.remove("enter");
+  void $("#step").offsetWidth;
+  $("#step").classList.add("enter");
+
+  if (moveFocus) $("#question-title").focus();
+}
+
+function begin(category, refining = false) {
+  if (category && category !== preferences.category) {
+    preferences.category = category;
+    preferences.type = "Any";
+  }
+
+  step = category || refining ? 1 : 0;
+  renderStep();
+  $("#consult").showModal();
+  $("#question-title").focus();
+}
+
+document.querySelectorAll("[data-start]").forEach(button => {
+  button.addEventListener("click", () => begin());
+});
+
+document.querySelectorAll("[data-category]").forEach(button => {
+  button.addEventListener("click", () => begin(button.dataset.category));
+});
+
+$("#refine").addEventListener("click", () => begin(null, true));
+
+$("#close-consult").addEventListener("click", () => {
+  rememberStep();
+  $("#consult").close();
+});
+
+$("#consult").addEventListener("cancel", rememberStep);
+
+$("#back").addEventListener("click", () => {
+  rememberStep();
+  step--;
+  renderStep(true);
+});
+
+$("#consult-form").addEventListener("submit", event => {
+  event.preventDefault();
+  rememberStep();
+
+  if (step < 2) {
+    step++;
+    renderStep(true);
+    return;
+  }
+
+  renderResults();
+  $("#consult").close();
+  $("#result-title").focus({ preventScroll: true });
+
+  $("#results").scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant" : "smooth"
+  });
+});
+
+function productCard(product, index) {
+  const category = categories[product.category];
+  const isSaved = saved.includes(product.id);
+
+  return `
+    <article class="product-card" style="--delay:${index * 70}ms">
+      <div class="product-art" style="--surface:${category.surface}">
+        <span class="product-monogram" aria-hidden="true">${category.symbol}</span>
+        <button class="save-button"
+          data-save="${product.id}"
+          aria-label="${isSaved ? "Remove" : "Save"} ${escapeHTML(product.name)}"
+          aria-pressed="${isSaved}">
+          ${isSaved ? "♥" : "♡"}
+        </button>
+      </div>
+      <div class="product-body">
+        <span class="brand">${escapeHTML(product.brand)}</span>
+        <h3>${escapeHTML(product.name)}</h3>
+        <p class="product-meta">
+          ${escapeHTML(product.type)} · Approximately $${product.price}
+        </p>
+        <details>
+          <summary>About this candidate</summary>
+          <p>
+            Listed in our ${category.name.toLowerCase()} starter catalog
+            under ${escapeHTML(product.type.toLowerCase())}.
+            Results are filtered by your selected category, type,
+            and price limit, then ordered by price.
+          </p>
+          <p>
+            Inclusion does not establish that this product suits your skin,
+            hair, preferences, or allergies. Confirm the exact variant,
+            ingredients, and instructions before use.
+          </p>
+        </details>
+      </div>
+    </article>
+  `;
+}
+
+function renderResults() {
+  const category = categories[preferences.category];
+
+  const matches = catalog.filter(product =>
+    product.category === preferences.category &&
+    (preferences.type === "Any" || product.type === preferences.type) &&
+    product.price <= preferences.budget
+  ).sort((a, b) => a.price - b.price);
+
+  $("#results").hidden = false;
+
+  $("#result-description").textContent =
+    `Explore ${category.name.toLowerCase()} candidates within your budget, ` +
+    "ordered from lower to higher price.";
+
+  $("#summary").innerHTML = [
+    category.name,
+    preferences.type === "Any" ? "Open to exploring" : preferences.type,
+    `Up to $${preferences.budget}`
+  ].map(text => `<span>${escapeHTML(text)}</span>`).join("");
+
+  $("#products").innerHTML = matches.length
+    ? matches.map(productCard).join("")
+    : `<div class="empty">
+        Our small starter catalog has no candidates for these choices.
+        You can explore another product type or change your budget.
+        This reflects our catalog’s limits, not a lack of suitable
+        products elsewhere.
+      </div>`;
+}
+
+function renderShelf() {
+  const products = catalog.filter(product => saved.includes(product.id));
+
+  $("#shelf-products").innerHTML = products.length
+    ? products.map(productCard).join("")
+    : `<div class="empty">
+        A little room for possibility.
+        Tap the heart on a product to keep it here.
+      </div>`;
+
+  $("#clear-shelf").hidden = !products.length;
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-save]");
+  if (!button) return;
+
+  const id = button.dataset.save;
+  const removing = saved.includes(id);
+
+  saved = removing
+    ? saved.filter(item => item !== id)
+    : [...saved, id];
+
+  const persisted = persistShelf();
+  updateCount();
+
+  // Update all copies without replacing the button that has focus.
+  document.querySelectorAll(`[data-save="${id}"]`).forEach(copy => {
+    const product = catalog.find(item => item.id === id);
+    copy.textContent = removing ? "♡" : "♥";
+    copy.setAttribute("aria-pressed", String(!removing));
+    copy.setAttribute(
+      "aria-label",
+      `${removing ? "Save" : "Remove"} ${product.name}`
+    );
+  });
+
+  if ($("#shelf").open && removing) {
+    renderShelf();
+    $("#close-shelf").focus();
+  }
+
+  notify(persisted
+    ? removing ? "Removed from your shelf" : "Saved to your shelf"
+    : "Updated for this visit. Browser storage is unavailable."
+  );
+});
+
+$("#open-shelf").addEventListener("click", () => {
+  renderShelf();
+  $("#shelf").showModal();
+});
+
+$("#close-shelf").addEventListener("click", () => $("#shelf").close());
+
+$("#clear-shelf").addEventListener("click", () => {
+  if (!confirm("Remove all saved products from this browser?")) return;
+
+  saved = [];
+  const persisted = persistShelf();
+  updateCount();
+  renderShelf();
+
+  document.querySelectorAll("[data-save]").forEach(button => {
+    const product = catalog.find(item => item.id === button.dataset.save);
+    button.textContent = "♡";
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", `Save ${product.name}`);
+  });
+
+  $("#close-shelf").focus();
+
+  notify(persisted
+    ? "Your shelf has been cleared"
+    : "Cleared for this visit; browser storage could not be updated."
+  );
+});
+
+updateCount();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
