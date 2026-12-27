@@ -15,42 +15,9 @@
   const style = document.createElement("style");
 
   style.textContent = `
-    .hero {
-      display: block;
-      min-height: 0;
-      max-width: 1000px;
-      margin: auto;
-      padding: 90px 0 70px;
-      text-align: center;
-    }
-
-    .hero h1 {
-      font-size: clamp(72px, 9vw, 128px);
-      line-height: .92;
-      margin: 28px 0;
-    }
-
-    .hero .hero-copy {
-      max-width: 520px;
-      margin: 25px auto;
-      line-height: 1.85;
-    }
-
-    .hero .small { margin: 12px auto; }
-    .hero-art { display: none; }
-
-    .hero .eyebrow::before {
-      content: "";
-      display: block;
-      width: 32px;
-      height: 1px;
-      background: var(--olive);
-      margin: 0 auto 25px;
-    }
-
     .product-art {
       height: 270px;
-      background: white;
+      background: var(--photo-surface);
       isolation: isolate;
     }
 
@@ -70,7 +37,7 @@
     .product-card {
       display: flex;
       flex-direction: column;
-      background: var(--paper);
+      background: var(--surface);
     }
 
     .product-body {
@@ -90,15 +57,9 @@
       font-family: Arial, sans-serif;
       font-size: 23px;
     }
-    .save-button[aria-pressed="true"] {
-      color: #C43746;
-      background: #FFFBF4D9;
-      border-color: #FFFBF4;
-    }
-
     .product-match {
       padding: 12px 14px;
-      background: #D8CFBC40;
+      background: var(--tint);
       border-radius: 5px;
       font-size: 13px;
       line-height: 1.7;
@@ -116,7 +77,7 @@
       transition: background .25s;
     }
 
-    .brand-link:hover { background: #D8CFBC65; }
+    .brand-link:hover { background: var(--tint-hover); }
 
     .product-body details { margin: 15px 0 20px; }
 
@@ -165,13 +126,13 @@
 
     .consent input {
       margin-top: 5px;
-      accent-color: var(--ink);
+      accent-color: var(--accent);
     }
 
     .photo-fallback {
       padding: 30px;
       text-align: center;
-      color: var(--olive);
+      color: var(--accent-ink);
       font-size: 14px;
     }
 
@@ -193,22 +154,78 @@
     .empty { grid-column: 1 / -1; }
 
     @media (max-width: 650px) {
-      .hero { padding: 65px 0 45px; }
-      .hero h1 { font-size: 78px; }
       .product-body h3 { min-height: 0; }
     }
   `;
 
   document.head.append(style);
 
-  document.querySelector(".hero-art")?.remove();
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  document.querySelector(".hero h1").innerHTML =
-    "Beauty that<br>feels like <em>you.</em>";
+  function typeHeading(heading) {
+    if (!heading || reducedMotion.matches || heading.querySelector(".typed-letter")) return;
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const segmenter = typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+    const nodes = [];
+    let next;
+    while ((next = walker.nextNode())) nodes.push(next);
+    const delay = Math.min(28, 1000 / Math.max(1, heading.textContent.trim().length));
+    let index = 0;
 
-  document.querySelector(".hero-copy").textContent =
-    "We value what you value. Let’s understand what you enjoy, " +
-    "what you’re looking for, and what you’d rather leave behind.";
+    for (const node of nodes) {
+      const fragment = document.createDocumentFragment();
+      const segments = segmenter
+        ? Array.from(segmenter.segment(node.data), item => item.segment) : Array.from(node.data);
+      for (const segment of segments) {
+        if (/^\s+$/.test(segment)) {
+          fragment.append(segment);
+          continue;
+        }
+        const letter = document.createElement("span");
+        letter.className = "typed-letter";
+        letter.style.animationDelay = `${Math.round(index++ * delay)}ms`;
+        letter.textContent = segment;
+        fragment.append(letter);
+      }
+      node.replaceWith(fragment);
+    }
+  }
+
+  function setupScrollInteractions() {
+    const backToTop = document.querySelector("#back-to-top");
+    const pageTop = document.querySelector("#page-top");
+    let frame = null;
+
+    function updateScroll() {
+      frame = null;
+      backToTop.hidden = window.scrollY < Math.min(window.innerHeight / 2, 320);
+
+    }
+
+    function queueScrollUpdate() {
+      if (frame === null) frame = requestAnimationFrame(updateScroll);
+    }
+
+    window.addEventListener("scroll", queueScrollUpdate, { passive: true });
+    window.addEventListener("resize", queueScrollUpdate);
+    backToTop.addEventListener("click", () => pageTop.focus({ preventScroll: true }));
+    updateScroll();
+    typeHeading(document.querySelector(".hero h1"));
+
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        typeHeading(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .2 });
+    document.querySelectorAll("#explore h2, #mood-title, #approach-title")
+      .forEach(heading => observer.observe(heading));
+  }
+
+  setupScrollInteractions();
 
   /* PRODUCT PHOTOS AND OFFICIAL LINKS
      Images are externally hosted and can change or block embedding.
@@ -322,7 +339,7 @@
     m2: ["matte", "medium"],
     m3: ["volume"],
     m4: ["sheer"],
-    b1: [],
+    b1: ["fragrance-free"],
     b2: ["light"],
     b3: ["light"],
     h1: [],
@@ -335,11 +352,23 @@
 
   const careQuestions = {
     skincare: [
-      "What kind of texture do you enjoy?",
+      "Which textures or finishes do you enjoy?",
       [
         ["any", "No preference"],
         ["light", "Lightweight"],
-        ["rich", "Creamy or rich"]
+        ["rich", "Creamy or rich"],
+        ["gel", "Gel texture"],
+        ["balm", "Balm or stick"],
+        ["dewy", "Dewy finish"],
+        ["fragrance-free", "Fragrance-free"],
+        ["mineral", "Mineral sunscreen"],
+        ["exfoliating", "Exfoliating formula"],
+        ["ceramide", "Ceramides"],
+        ["hyaluronic", "Hyaluronic acid"],
+        ["niacinamide", "Niacinamide"],
+        ["peptide", "Peptides"],
+        ["vitamin-c", "Vitamin C"],
+        ["retinoid", "Retinoids"]
       ]
     ],
     makeup: [
@@ -349,15 +378,37 @@
         ["natural", "Natural finish"],
         ["matte", "Matte finish"],
         ["sheer", "Sheer lip color"],
-        ["volume", "Fuller-looking lashes"]
+        ["volume", "Fuller-looking lashes"],
+        ["dewy", "Dewy finish"],
+        ["satin", "Satin finish"],
+        ["medium", "Medium coverage"],
+        ["shimmer", "Shimmer or sparkle"],
+        ["glossy", "Glossy lips"],
+        ["length", "Longer-looking lashes"],
+        ["curl", "Curled lashes"],
+        ["metallic", "Metallic finish"],
+        ["full-coverage", "Full coverage"],
+        ["stain", "A lip stain"],
+        ["definition", "Precise definition"],
+        ["brow-volume", "Fuller-looking brows"],
+        ["waterproof", "Waterproof"],
+        ["grip", "Makeup grip"],
+        ["soft-focus", "Soft-focus finish"]
       ]
     ],
     body: [
-      "How do you like body care to feel?",
+      "What do you enjoy in body care?",
       [
         ["any", "No preference"],
         ["light", "Lightweight"],
-        ["rich", "Rich and creamy"]
+        ["rich", "Rich and creamy"],
+        ["oil", "Oil-based texture"],
+        ["exfoliating", "Exfoliating"],
+        ["glow", "Glowy finish"],
+        ["fragrance-free", "Fragrance-free"],
+        ["scented", "Scented"],
+        ["sweet", "Sweet scents"],
+        ["fruity", "Fruity scents"]
       ]
     ],
     hair: [
@@ -365,7 +416,19 @@
       [
         ["any", "Open to exploring"],
         ["detangle", "Easier detangling"],
-        ["shine", "More shine"]
+        ["shine", "More shine"],
+        ["moisture", "More moisture"],
+        ["smooth", "Smoother-looking hair"],
+        ["volume", "More volume"],
+        ["hold", "Styling hold"],
+        ["clarify", "Remove buildup"],
+        ["curl", "Curl definition"],
+        ["heat", "Heat protection"],
+        ["refresh", "Refresh between washes"],
+        ["tinted", "Tinted powder"],
+        ["cooling", "Cooling feel"],
+        ["scented", "Scented"],
+        ["fragrance-free", "Fragrance-free"]
       ]
     ],
     fragrance: [
@@ -374,7 +437,19 @@
         ["any", "Open to exploring"],
         ["citrus", "Citrus"],
         ["floral", "Floral"],
-        ["vanilla", "Vanilla"]
+        ["vanilla", "Vanilla"],
+        ["fruit", "Fruity notes"],
+        ["woody", "Woods"],
+        ["musk", "Musk"],
+        ["amber", "Amber"],
+        ["spice", "Spices"],
+        ["sweet", "Dessert-like notes"],
+        ["herbal", "Green or herbal notes"],
+        ["tea", "Tea notes"],
+        ["rose", "Rose"],
+        ["coconut", "Coconut"],
+        ["nutty", "Nutty notes"],
+        ["rum", "Rum"]
       ]
     ]
   };
@@ -383,7 +458,8 @@
     name: "",
     remember: false,
     notes: {},
-    hidden: []
+    hidden: [],
+    feedback: {}, shades: {}
   };
 
   let accountController = null;
@@ -397,7 +473,8 @@
     document.querySelector(".hero .eyebrow").textContent =
       personal.name
         ? `A space for you, ${personal.name}`
-        : "Your space for considered beauty";
+        : "Beauty chosen with you in mind";
+    document.querySelector("#hero-sign-in").hidden = Boolean(personal.name);
   }
 
   greet();
@@ -410,6 +487,309 @@
   // Cloning removes the previous three-step form listeners.
   const fresh = root.cloneNode(true);
   root.replaceWith(fresh);
+
+  const shadeRanges = ["fair", "light", "medium", "tan", "deep", "rich"];
+  const skinFeelOptions = { any: "No preference", dry: "Dry or tight", oily: "Oily or shiny", mixed: "A mix of dry and oily areas" };
+  const skinGoalOptions = { any: "No preference", moisture: "More moisture", light: "A lighter feel", glow: "A dewy finish" };
+  const skinFeelTags = { dry: "rich", oily: "light", mixed: "light" };
+  const skinGoalTags = { moisture: "rich", light: "light", glow: "dewy" };
+  const productPrompts = {
+    Eyeshadow: "Which eyeshadow finish do you like?",
+    Foundation: "What finish or coverage do you want?",
+    Mascara: "What would you like from your mascara?",
+    "Lip color": "What look do you want for your lips?",
+    Cleanser: "What do you look for in a face cleanser?",
+    Serum: "Which serum ingredients or textures interest you?",
+    Sunscreen: "What matters most in a sunscreen?",
+    Concealer: "Which concealer finish or coverage do you prefer?",
+    Eyeliner: "What matters most in your eyeliner?",
+    "Setting spray": "What finish or effect should your setting spray give?",
+    "Body lotion": "What would you like in a body lotion?",
+    "Body wash": "What do you prefer in a body wash?",
+    Shampoo: "What would you like from your shampoo?",
+    Conditioner: "What would you like from your conditioner?",
+    Styling: "What do you want from your styling product?",
+    "Scalp care": "What are you looking for in scalp care?"
+  };
+  const shadeLabel = value => value[0].toUpperCase() + value.slice(1);
+
+  function hasShadeStep() {
+    return preferences.category === "makeup" && ["Any", "Foundation", "Concealer", "Blush"].includes(preferences.type);
+  }
+
+  function productTags(product) {
+    return product.tags || tags[product.id] || [];
+  }
+
+  function productsForSelection() {
+    return catalog.filter(product =>
+      product.category === preferences.category &&
+      (preferences.type === "Any" || product.type === preferences.type)
+    );
+  }
+
+  function availableTags() {
+    return new Set(productsForSelection().flatMap(productTags));
+  }
+
+  function detailOptions() {
+    if (preferences.type === "Any" && preferences.category !== "fragrance") return [];
+    const values = [...new Set(productsForSelection().map(product => product.detail).filter(Boolean))];
+    return values.length > 1 ? values.sort((a, b) => a.localeCompare(b)) : [];
+  }
+
+  function detailPrompt() {
+    if (preferences.category === "fragrance") return "Which scent style appeals to you?";
+    if (preferences.category === "body") return "Which size would you like?";
+    return "Which product format do you prefer?";
+  }
+
+  function careOptions() {
+    const available = availableTags();
+    return careQuestions[preferences.category][1].filter(([value]) =>
+      value === "any" || available.has(value)
+    );
+  }
+
+  function skincareOptions() {
+    const available = availableTags();
+    const supported = (options, descriptions) => Object.fromEntries(
+      Object.entries(options).filter(([value]) => value === "any" || available.has(descriptions[value]))
+    );
+    const feel = supported(skinFeelOptions, skinFeelTags);
+    const goal = supported(skinGoalOptions, skinGoalTags);
+    const fragranceFree = available.has("fragrance-free");
+    return {
+      feel: Object.keys(feel).length > 1 ? feel : null,
+      goal: Object.keys(goal).length > 1 ? goal : null,
+      fragranceFree
+    };
+  }
+
+  function surveySteps() {
+    const skin = preferences.category === "skincare" && skincareOptions();
+    return [
+      0, 1,
+      ...(careOptions().length > 1 || detailOptions().length ? [2] : []),
+      ...(hasShadeStep() || skin && (skin.feel || skin.goal || skin.fragranceFree) ? [3] : []),
+      4
+    ];
+  }
+
+  function selectOptions(options, selected) {
+    return Object.entries(options).map(([value, label]) =>
+      `<option value="${E(value)}"${value === selected ? " selected" : ""}>${E(label)}</option>`
+    ).join("");
+  }
+
+  const undertoneOptions = { any: "Not sure", cool: "Cool", neutral: "Neutral", warm: "Warm" };
+
+  function renderShadeStep() {
+    const blush = preferences.type === "Blush";
+    const concealer = preferences.type === "Concealer";
+    const product = concealer ? "concealer" : "foundation";
+    return `
+      <h2 id="question-title" tabindex="-1">${blush ? "Preview blush placement." : `Explore your ${product} shade.`}</h2>
+      <p>${blush ? "Preview two placements with your camera." : "Pick a range, try a selfie, or skip."}</p>
+      <div class="consult-fields" ${blush ? "hidden" : ""}>
+        <label for="shade-range">Choose a shade range manually</label>
+        <select id="shade-range" name="shadeRange">
+          ${selectOptions({ none: "No shade preference", ...Object.fromEntries(shadeRanges.map(range => [range, shadeLabel(range)])) }, preferences.shadeRange)}
+        </select>
+        <label for="shade-undertone">Undertone (optional)</label>
+        <select id="shade-undertone" name="shadeUndertone">${selectOptions(undertoneOptions, preferences.shadeUndertone)}</select>
+        ${concealer ? `
+          <label for="concealer-goal">How will you use your concealer?</label>
+          <select id="concealer-goal" name="concealerGoal">
+            ${selectOptions({ match: "Match my complexion", brighten: "Brighten under my eyes" }, preferences.concealerGoal)}
+          </select>` : ""}
+      </div>
+      <details>
+        <summary>${blush ? "Use the live preview" : "Use camera or upload a selfie"}</summary>
+        <p class="small">${blush ? "Video stays on this device. Rola does not upload or save it. The overlay shows placement using an illustrative color." : "Choose a front-facing selfie in soft daylight, without makeup or a filter. Rola analyzes video and photos on this device. It does not upload or save them. Only a shade range you confirm can save with your survey answers."}</p>
+        ${blush ? `<div class="consult-fields">
+          <label for="blush-placement">Placement</label>
+          <select id="blush-placement"><option value="center">Apples of the cheeks</option><option value="high">High on the cheekbones</option></select>
+        </div>` : ""}
+        <div class="shade-camera-controls">
+          <span class="small camera-state" id="shade-camera-state" role="status">Camera off</span>
+          <button class="secondary" type="button" id="start-shade-camera">Start live camera</button>
+          <button class="text-button" type="button" id="stop-shade-camera" hidden>Turn off camera</button>
+        </div>
+        <div class="shade-camera" id="shade-camera" hidden>
+          <div class="shade-viewport">
+            <video id="shade-video" autoplay muted playsinline aria-label="Live camera preview"></video>
+            <canvas id="shade-overlay" aria-hidden="true"></canvas>
+          </div>
+          <div id="shade-live-feedback" role="status">
+            <p id="shade-frame-status" class="small"></p>
+            <p id="shade-live-range" hidden></p>
+          </div>
+          <button class="secondary" type="button" id="capture-shade" disabled ${blush ? "hidden" : ""}>Capture and review</button>
+        </div>
+        <div class="consult-fields" ${blush ? "hidden" : ""}>
+          <label for="shade-photo">Selfie (JPG, PNG or WebP, up to 12 MB)</label>
+          <input id="shade-photo" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <button class="secondary" type="button" id="analyze-shade" ${blush ? "hidden" : ""}>Analyze selfie</button>
+        <p id="shade-status" class="small" role="status"></p>
+        <button class="text-button" type="button" id="apply-shade" hidden></button>
+      </details>
+      <button class="text-button" type="button" id="skip-shade">${blush ? "Skip placement preview" : "Continue without shade guidance"}</button>
+    `;
+  }
+
+  let stopShadeCamera = null;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopShadeCamera?.();
+  });
+  window.addEventListener("pagehide", () => stopShadeCamera?.());
+
+  function bindShadeStep() {
+    const fileInput = fresh.querySelector("#shade-photo");
+    const analyze = fresh.querySelector("#analyze-shade");
+    const apply = fresh.querySelector("#apply-shade");
+    const select = fresh.querySelector("#shade-range");
+    const status = fresh.querySelector("#shade-status");
+    let suggestion = null;
+    const isCurrent = () => analyze.isConnected && fresh.closest("dialog").open;
+
+    const start = fresh.querySelector("#start-shade-camera");
+    const stop = fresh.querySelector("#stop-shade-camera");
+    const panel = fresh.querySelector("#shade-camera");
+    const video = fresh.querySelector("#shade-video");
+    const overlay = fresh.querySelector("#shade-overlay");
+    const capture = fresh.querySelector("#capture-shade");
+    const frameStatus = fresh.querySelector("#shade-frame-status");
+    const liveRange = fresh.querySelector("#shade-live-range");
+    const cameraState = fresh.querySelector("#shade-camera-state");
+
+    function showCameraState(message) {
+      if (cameraState.textContent !== message) cameraState.textContent = message;
+    }
+    const placement = fresh.querySelector("#blush-placement");
+    let camera;
+
+    function showSuggestion(range) {
+      if (!isCurrent() || !range) return;
+      suggestion = range;
+      showCameraState("Camera off · Estimate ready");
+      status.textContent = `Suggested range: ${shadeLabel(range)}. Lighting and cameras can shift the estimate.`;
+      apply.textContent = `Use ${shadeLabel(range).toLowerCase()} range`;
+      apply.hidden = false;
+    }
+
+    function showScanError(error) {
+      if (isCurrent()) status.textContent = error?.name === "ShadeScanError"
+        ? error.message
+        : "The selfie tool couldn’t finish. Try again or choose a shade range above.";
+    }
+
+    start.onclick = async () => {
+      const controller = new AbortController();
+      const { signal } = controller;
+      stopShadeCamera = () => {
+        stopShadeCamera = null;
+        controller.abort();
+        showCameraState("Camera off");
+        camera = null;
+        panel.hidden = stop.hidden = true;
+        start.disabled = fileInput.disabled = analyze.disabled = false;
+        capture.disabled = true;
+      };
+      panel.hidden = stop.hidden = false;
+      start.disabled = fileInput.disabled = analyze.disabled = true;
+      suggestion = null;
+      status.textContent = "";
+      apply.hidden = true;
+      liveRange.hidden = true;
+      liveRange.textContent = "";
+      showCameraState("Waiting for camera permission");
+      frameStatus.textContent = "Waiting for camera permission and face tracking…";
+
+      try {
+        const { startShadeCamera } = await import("./selfie-shade.js");
+        if (signal.aborted) return;
+        const session = await startShadeCamera({
+          video, overlay, signal,
+          getBlushPlacement: placement ? () => placement.value : null,
+          onCameraOn: () => showCameraState("Camera on"),
+          onFrame({ range, message }) {
+            if (frameStatus.textContent !== message) frameStatus.textContent = message;
+            const estimate = range ? `Live shade estimate: ${shadeLabel(range)}` : "";
+            if (liveRange.textContent !== estimate) liveRange.textContent = estimate;
+            liveRange.hidden = !range;
+            capture.disabled = !range;
+            showCameraState(range ? "Camera on · Estimate ready" : "Camera on");
+          },
+          onError(message) {
+            stopShadeCamera?.();
+            status.textContent = message;
+          }
+        });
+        if (!signal.aborted) camera = session;
+      } catch (error) {
+        if (signal.aborted) return;
+        stopShadeCamera?.();
+        showScanError(error);
+      }
+    };
+    stop.onclick = () => stopShadeCamera?.();
+    panel.closest("details").addEventListener("toggle", event => {
+      if (start.isConnected && !event.currentTarget.open) stopShadeCamera?.();
+    });
+    capture.onclick = () => {
+      if (!camera) return;
+      try {
+        const range = camera.capture();
+        stopShadeCamera?.();
+        showSuggestion(range);
+      } catch (error) {
+        frameStatus.textContent = error?.name === "ShadeScanError"
+          ? error.message : "The photo couldn’t be read. Try taking it again.";
+      }
+    };
+
+    fresh.querySelector("#skip-shade").onclick = () => {
+      if (!placement) select.value = "none";
+      fresh.requestSubmit();
+    };
+    fileInput.onchange = () => {
+      showCameraState("Camera off");
+      suggestion = null;
+      apply.hidden = true;
+      status.textContent = "";
+    };
+    apply.onclick = () => {
+      if (!suggestion) return;
+      select.value = suggestion;
+      select.focus();
+      apply.hidden = true;
+      status.textContent = "Shade range selected. You can change it above.";
+    };
+    analyze.onclick = async () => {
+      const file = fileInput.files[0];
+      fileInput.value = "";
+      apply.hidden = true;
+      suggestion = null;
+      if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 12 * 1024 ** 2) {
+        status.textContent = "Choose a JPG, PNG or WebP selfie up to 12 MB.";
+        return;
+      }
+      analyze.disabled = fileInput.disabled = true;
+      showCameraState("Camera off");
+      status.textContent = "Checking your selfie…";
+      try {
+        const { estimateShade } = await import("./selfie-shade.js");
+        if (!isCurrent()) return;
+        showSuggestion(await estimateShade(file, isCurrent));
+      } catch (error) {
+        showScanError(error);
+      } finally {
+        analyze.disabled = fileInput.disabled = false;
+      }
+    };
+  }
 
   rememberStep = function () {
     const data = new FormData(
@@ -424,40 +804,66 @@
       preferences.category = data.get("category");
       preferences.type = "Any";
       preferences.care = "any";
+      preferences.detail = "";
     }
 
     if (step === 1 && data.has("type")) {
       preferences.type = data.get("type");
+      if (!careOptions().some(([value]) => value === preferences.care)) preferences.care = "any";
+      if (!detailOptions().includes(preferences.detail)) preferences.detail = "";
     }
 
-    if (step === 2 && data.has("care")) {
-      preferences.care = data.get("care");
+    if (step === 2) {
+      if (data.has("care")) preferences.care = data.get("care");
+      if (data.has("detail")) preferences.detail = data.get("detail");
     }
 
-    if (step === 3) {
+    if (step === 3 && preferences.type !== "Blush" && data.has("shadeRange")) {
+      preferences.shadeRange = data.get("shadeRange");
+      preferences.shadeUndertone = data.get("shadeUndertone");
+      if (data.has("concealerGoal")) preferences.concealerGoal = data.get("concealerGoal");
+    }
+    if (step === 3 && preferences.category === "skincare") {
+      if (data.has("skinFeel")) preferences.skinFeel = data.get("skinFeel");
+      if (data.has("skinGoal")) preferences.skinGoal = data.get("skinGoal");
+      if (fresh.querySelector('[name="fragranceFree"]')) {
+        preferences.fragranceFree = data.has("fragranceFree");
+      }
+    }
+    if (data.has("budget")) {
       preferences.budget = Number(data.get("budget"));
-
-
     }
   };
 
-  document.querySelector("#consult")
-    .addEventListener("cancel", rememberStep);
+  const consult = fresh.closest("dialog");
+  consult.addEventListener("cancel", () => {
+    rememberStep();
+    stopShadeCamera?.();
+  });
+  consult.addEventListener("close", () => {
+    if (consult.open) return;
+    stopShadeCamera?.();
+    const file = fresh.querySelector("#shade-photo");
+    if (file) file.value = "";
+  });
 
   renderStep = function (moveFocus = false) {
+    stopShadeCamera?.();
+    const steps = surveySteps();
+    const position = steps.indexOf(step);
     document.querySelector("#step-count").textContent =
-      `Step ${step + 1} of 4`;
+      `Step ${position + 1} of ${steps.length}`;
 
     document.querySelector(".progress").innerHTML =
-      Array.from({ length: 4 }, (_, index) =>
-        `<span class="${index <= step ? "active" : ""}"></span>`
+      Array.from({ length: steps.length }, (_, index) =>
+        `<span class="${index <= position ? "active" : ""}"></span>`
       ).join("");
 
     document.querySelector("#back").style.visibility =
       step ? "visible" : "hidden";
 
     document.querySelector("#next").textContent =
-      step === 3 ? "See your edit" : "Continue";
+      step === 4 ? "See my recommendations" : "Continue";
 
     let html = "";
 
@@ -466,7 +872,7 @@
         <h2 id="question-title" tabindex="-1">
           What would you like to explore?
         </h2>
-        <p>We’ll shape the next questions around your choice.</p>
+        <p>Your choice guides the next questions.</p>
         ${radioOptions(
           "category",
           Object.entries(categories).map(([key, item]) =>
@@ -484,7 +890,7 @@
             categories[preferences.category].name.toLowerCase()
           } starting point.
         </h2>
-        <p>Choose a product type, or leave room to explore.</p>
+        <p>Pick a type or browse all.</p>
         ${radioOptions(
           "type",
           [
@@ -499,17 +905,26 @@
     }
 
     if (step === 2) {
-      const question = careQuestions[preferences.category];
+      const choices = careOptions();
+      const details = detailOptions();
+      const question = productPrompts[preferences.type] || careQuestions[preferences.category][0];
 
       html = `
         <h2 id="question-title" tabindex="-1">
-          ${E(question[0])}
+          ${E(choices.length > 1 ? question : detailPrompt())}
         </h2>
         <p>
-          We’ll give matching descriptions more weight
-          and explain any gaps.
+          We’ll prioritize matches and explain gaps.
         </p>
-        ${radioOptions("care", question[1], preferences.care)}
+        ${choices.length > 1 ? radioOptions("care", choices, preferences.care) : ""}
+        ${details.length ? `
+          <div class="consult-fields">
+            <label for="product-detail">${choices.length > 1 ? E(detailPrompt()) : "Choose a preference"}</label>
+            <select id="product-detail" name="detail">
+              ${selectOptions({ "": "No preference", ...Object.fromEntries(details.map(value => [value, value])) }, preferences.detail)}
+            </select>
+          </div>
+        ` : ""}
         <p class="small">
           These are appearance and texture preferences,
           not a skin diagnosis or allergy check.
@@ -517,12 +932,36 @@
       `;
     }
 
-    if (step === 3) {
+    if (step === 3 && hasShadeStep()) html = renderShadeStep();
+
+    if (step === 3 && preferences.category === "skincare") {
+      const { feel, goal, fragranceFree } = skincareOptions();
+      html = `
+        <h2 id="question-title" tabindex="-1">What matters in your skincare routine?</h2>
+        <p>Your answers guide the rankings.</p>
+        <div class="consult-fields">
+          ${feel ? `
+            <label for="skin-feel">How your skin feels</label>
+            <select id="skin-feel" name="skinFeel">${selectOptions(feel, preferences.skinFeel)}</select>
+          ` : ""}
+          ${goal ? `
+            <label for="skin-goal">What you want from a product</label>
+            <select id="skin-goal" name="skinGoal">${selectOptions(goal, preferences.skinGoal)}</select>
+          ` : ""}
+          ${fragranceFree ? `
+            <label><input type="checkbox" name="fragranceFree"${preferences.fragranceFree ? " checked" : ""}> Prefer fragrance-free products</label>
+          ` : ""}
+        </div>
+        <p class="small">Check the brand’s latest ingredient list.</p>
+      `;
+    }
+
+    if (step === 4) {
       html = `
         <h2 id="question-title" tabindex="-1">
           Make yourself comfortable.
         </h2>
-        <p>A budget that works for you. Your profile is already personal.</p>
+        <p>Set your limit per product.</p>
 
         <div class="budget">
           <output id="budget-value" for="budget">
@@ -541,12 +980,14 @@
           <span>$5</span><span>$150</span>
         </div>
 
-        <p class="small">Your preferences save to your signed-in account. You can change your name and profile photo from Your profile.</p>
+        <p class="small">Your account saves your preferences. Edit your name and photo in Your profile.</p>
       `;
     }
 
     const element = document.querySelector("#step");
     element.innerHTML = html;
+    typeHeading(element.querySelector("#question-title"));
+    if (step === 3 && hasShadeStep()) bindShadeStep();
 
     element.classList.remove("enter");
     void element.offsetWidth;
@@ -573,6 +1014,7 @@
       preferences.category = category;
       preferences.type = "Any";
       preferences.care = "any";
+      preferences.detail = "";
     }
 
     step = category || refining ? 1 : 0;
@@ -585,13 +1027,15 @@
   document.querySelector("#close-consult")
     .addEventListener("click", () => {
       rememberStep();
-      document.querySelector("#consult").close();
+      stopShadeCamera?.();
+      consult.close();
     });
 
   document.querySelector("#back")
     .addEventListener("click", () => {
       rememberStep();
-      step--;
+      const steps = surveySteps();
+      step = steps[steps.indexOf(step) - 1];
       renderStep(true);
     });
 
@@ -599,8 +1043,10 @@
     event.preventDefault();
     rememberStep();
 
-    if (step < 3) {
-      step++;
+    const steps = surveySteps();
+    const nextStep = steps[steps.indexOf(step) + 1];
+    if (nextStep !== undefined) {
+      step = nextStep;
       renderStep(true);
       return;
     }
@@ -624,7 +1070,74 @@
 
   function matchesPreference(product) {
     return preferences.care !== "any" &&
-      (tags[product.id] || []).includes(preferences.care);
+      productTags(product).includes(preferences.care);
+  }
+
+  function matchesDetail(product) {
+    return Boolean(preferences.detail && product.detail === preferences.detail);
+  }
+
+  function skinMatches(product) {
+    if (product.category !== "skincare") return [];
+    const descriptions = productTags(product);
+    const texture = skinFeelTags[preferences.skinFeel];
+    const goal = skinGoalTags[preferences.skinGoal];
+    return [
+      texture && descriptions.includes(texture) && "your texture preference",
+      goal && descriptions.includes(goal) && "your routine goal",
+      preferences.fragranceFree && descriptions.includes("fragrance-free") && "your fragrance-free preference"
+    ].filter(Boolean);
+  }
+
+  function shadeVariants(id) {
+    if (id === "makeup-soft-glam-satin-foundation" && typeof softGlamShades !== "undefined") {
+      return Object.values(softGlamShades).flat();
+    }
+    if (id === "makeup-soft-glam-satin-concealer" && typeof softGlamConcealerShades !== "undefined") {
+      return Object.values(softGlamConcealerShades).flat();
+    }
+    return [];
+  }
+
+  function shadeTiles(product, shades) {
+    const url = new URL(product.url);
+    return `<ul class="shade-comparison">${shades.map(([name, swatch]) => {
+      url.searchParams.set("Color", name);
+      const kept = personal.shades[product.id]?.includes(name) || false;
+      return `<li><span aria-hidden="true" class="shade-swatch" style="background-color:${E(swatch)}"></span>
+        <a href="${E(url.href)}" target="_blank" rel="noopener noreferrer">${E(name)}</a>
+        <button type="button" class="text-button" data-shade-product="${E(product.id)}" data-shade-name="${E(name)}"
+          aria-label="Save shade ${E(name)}" aria-pressed="${kept}">${kept ? "✓ Saved" : "Save shade"}</button></li>`;
+    }).join("")}</ul>`;
+  }
+
+  function shadeShortlist(product) {
+    if (preferences.category !== "makeup" || !["Any", product.type].includes(preferences.type) ||
+        !shadeRanges.includes(preferences.shadeRange) || typeof softGlamShades === "undefined" ||
+        typeof softGlamConcealerShades === "undefined") return "";
+    const concealer = product.id === "makeup-soft-glam-satin-concealer";
+    if (!concealer && product.id !== "makeup-soft-glam-satin-foundation") return "";
+    const variants = concealer ? softGlamConcealerShades : softGlamShades;
+    const range = variants[preferences.shadeRange];
+    const undertone = preferences.shadeUndertone;
+    const preferred = range.filter(([name]) => name.toLowerCase().endsWith(undertone));
+    const brightening = concealer && preferences.concealerGoal === "brighten";
+    const brightness = hex => {
+      const [red, green, blue] = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const pool = brightening
+      ? [...range].sort((a, b) => brightness(b[1]) - brightness(a[1]))
+      : range;
+    const ordered = undertone === "any" && !brightening
+      ? ["cool", "neutral", "warm"].map(tone => range.find(([name]) => name.toLowerCase().endsWith(tone))).filter(Boolean)
+      : [...pool.filter(entry => preferred.includes(entry)), ...pool.filter(entry => !preferred.includes(entry))];
+    const shades = ordered.slice(0, 3);
+    return `<details class="foundation-shades" open>
+      <summary>Compare ${shadeLabel(preferences.shadeRange).toLowerCase()} shades</summary>
+      <p class="small">${brightening ? "Try lighter shades in your range to brighten under-eyes." : "Compare the brand swatches for your selected range and undertone."}</p>
+      ${shadeTiles(product, shades)}
+    </details>`;
   }
 
   function preferenceLabel() {
@@ -635,11 +1148,19 @@
 
   /* PRODUCT CARDS */
 
-  productCard = function (product, index) {
-    const item = media[product.id];
+  productCard = function (product, index, inShelf = false) {
+    const [url, image, photoSource] = media[product.id]
+      || [product.url, product.image, product.brand];
     const isSaved = saved.includes(product.id);
 
     const related = product.category === preferences.category;
+    const matchLabels = related ? [
+      product.type,
+      matchesPreference(product) && preferenceLabel(),
+      matchesDetail(product) && product.detail,
+      product.price <= preferences.budget && `Within $${preferences.budget} budget`
+    ].filter(Boolean) : [];
+    const savedShades = shadeVariants(product.id).filter(([name]) => personal.shades[product.id]?.includes(name));
 
     const reason = related && matchesPreference(product)
       ? `Its catalog description matches your preference: ${
@@ -650,11 +1171,11 @@
 
     return `
       <article class="product-card"
-        style="--delay:${index * 60}ms">
+        style="--delay:${Math.min(index, 8) * 60}ms">
 
         <div class="product-art">
           <img
-            src="${E(item[1])}"
+            src="${E(image)}"
             alt="${E(product.brand + " " + product.name)}"
             loading="lazy"
             decoding="async"
@@ -677,12 +1198,23 @@
         <div class="product-body">
           <span class="brand">${E(product.brand)}</span>
           <h3>${E(product.name)}</h3>
+          ${inShelf ? collectionPicker(product) : ""}
 
           <p class="product-meta">
-            ${E(product.type)} · Est. $${product.price}
+            ${E(product.type)} · Est. $${Number.isInteger(product.price) ? product.price : product.price.toFixed(2)}
           </p>
 
+          ${!inShelf && matchLabels.length ? `<p class="small match-summary"><strong>Why this matched</strong><br>${matchLabels.map(E).join(" · ")}</p>` : ""}
           <p class="product-match">${E(reason)}</p>
+          ${related && matchesDetail(product)
+            ? `<p class="small">Matches your choice of ${E(product.detail.toLowerCase())}.</p>`
+            : ""}
+          ${related && skinMatches(product).length
+            ? `<p class="small">Catalog descriptions align with ${E(skinMatches(product).join(", "))}.</p>`
+            : ""}
+          ${inShelf
+            ? (savedShades.length ? `<details class="foundation-shades" open><summary>Saved shades</summary>${shadeTiles(product, savedShades)}</details>` : "")
+            : shadeShortlist(product)}
 
           <details>
             <summary>Why it’s here, and what to check</summary>
@@ -690,8 +1222,8 @@
             <p>
               In your edit, category, product type, budget,
               and your hidden-product list are filters.
-              A matching texture, finish, or note description
-              ranks a candidate higher; lower price breaks ties.
+              Matching product descriptions raise the ranking.
+              Lower price breaks ties.
               Your name does not affect ranking.
             </p>
 
@@ -720,26 +1252,34 @@
             }
 
             <p class="photo-credit">
-              Photo source: ${E(item[2])}.
+              Photo source: ${E(photoSource)}.
               External image hosts receive a request when photos load.
             </p>
           </details>
 
           <a
             class="brand-link"
-            href="${E(item[0])}"
+            href="${E(url)}"
             target="_blank"
             rel="noopener noreferrer">
             View at brand
             <span class="small">&nbsp; (new tab)</span>
           </a>
 
-          <div class="product-tools">
-            <button class="text-button"
-              data-hide="${product.id}">
-              Not for me
-            </button>
-          </div>
+          <details class="product-feedback">
+            <summary>Not for me</summary>
+            <div class="consult-fields">
+              <label>Reason (optional)
+                <select data-feedback-reason>
+                  <option value="">No reason</option>
+                  <option value="price">Too expensive</option>
+                  <option value="finish">Wrong finish or texture</option>
+                </select>
+              </label>
+              <label><input type="checkbox" data-use-feedback> Use this reason for future recommendations</label>
+              <button type="button" class="text-button" data-hide="${product.id}">Hide product</button>
+            </div>
+          </details>
 
           <details>
             <summary>Your experience with this product</summary>
@@ -783,64 +1323,421 @@
 
   /* PERSONAL EDIT */
 
+  const finishTags = new Set(["matte", "natural", "satin", "dewy", "sheer", "shimmer", "glossy", "metallic", "light", "rich", "gel", "balm", "soft-focus"]);
+
+  function feedbackPenalty(product) {
+    return Object.entries(personal.feedback).some(([id, reason]) => {
+      const previous = catalog.find(item => item.id === id);
+      if (!previous || previous.category !== product.category || previous.type !== product.type) return false;
+      if (reason === "price") return product.price >= previous.price;
+      return productTags(previous).some(tag => finishTags.has(tag) && productTags(product).includes(tag));
+    }) ? 1 : 0;
+  }
+
+  const moodSection = document.querySelector("#moods");
+  const moodResults = document.querySelector("#mood-results");
+  const moodBudget = document.querySelector("#mood-budget");
+  let activeMood = "";
+  let customLook = null;
+  let displayedLook = [];
+  const moodChoices = moodResults.querySelector("#mood-choices");
+  const moodChat = document.querySelector("#mood-chat");
+  const moodChatForm = document.querySelector("#mood-chat-form");
+  const moodInput = document.querySelector("#mood-chat-input");
+  const moodLog = document.querySelector("#mood-chat-log");
+  const moodStatus = document.querySelector("#mood-chat-status");
+  const moodSend = moodChatForm.querySelector("[type='submit']");
+
+  function moodAttributes(product) {
+    return [...productTags(product), ...(product.detail ? [`format:${product.detail}`] : [])];
+  }
+
+  function buildMoodLook(mood, budget) {
+    const groups = mood.slots.map(([type, descriptions, rules]) => catalog
+      .filter(product => product.category === "makeup" && product.type === type &&
+        !personal.hidden.includes(product.id))
+      .flatMap(product => {
+        const tags = moodAttributes(product);
+        if (rules?.exclude.some(tag => tags.includes(tag)) ||
+            rules?.require.some(tag => !tags.includes(tag)) ||
+            rules?.blocked === product.id ||
+            (rules?.keep && rules.keep !== product.id)) return [];
+        const priorities = Object.keys(descriptions);
+        const match = priorities.findIndex(tag => tags.includes(tag));
+        if (!rules && match < 0) return [];
+        const preferenceScore = preferences.category === "makeup"
+          ? Number(matchesPreference(product)) + Number(matchesDetail(product)) : 0;
+        return [{
+          product,
+          reason: match >= 0 ? descriptions[priorities[match]] : rules?.keep ? "Kept from your look" : "Fits this part of the look",
+          score: preferenceScore + routineScore(product) - feedbackPenalty(product) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
+        }];
+      })
+    );
+    const limit = Math.round(budget * 100);
+    let best = { items: [], cost: 0, score: 0 };
+
+    function assemble(index, items, cost, score) {
+      if (index === groups.length) {
+        if (items.length > best.items.length || items.length === best.items.length &&
+            (score > best.score || score === best.score && cost < best.cost)) {
+          best = { items, cost, score };
+        }
+        return;
+      }
+      if (!mood.slots[index][2]?.keep) assemble(index + 1, items, cost, score);
+      for (const item of groups[index]) {
+        const nextCost = cost + Math.round(item.product.price * 100);
+        if (nextCost <= limit) assemble(index + 1, [...items, item], nextCost, score + item.score);
+      }
+    }
+
+    assemble(0, [], 0, 0);
+    return best;
+  }
+
+  const moodPrice = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+  function renderMoodLook() {
+    const mood = customLook;
+    const activeSlots = mood.slots.filter(([, , rules]) => !rules?.disabled);
+    const { items, cost } = buildMoodLook({ slots: activeSlots }, moodBudget.valueAsNumber);
+    displayedLook = items;
+    moodChoices.hidden = activeMood !== "custom";
+    moodChoices.innerHTML = activeMood === "custom" ? mood.slots.map(([type, , rules], index) =>
+      `<label><input type="checkbox" data-mood-slot="${index}"${rules.disabled ? "" : " checked"}> ${E(type)}</label>`
+    ).join("") + `<p class="small">${E(mood.slots.flatMap(([type, preferred, rules]) => {
+      if (rules.disabled) return [];
+      const options = [
+        ...Object.values(preferred),
+        ...rules.require.filter(tag => !Object.hasOwn(preferred, tag)).map(tag => `Require ${attributeLabel(tag)}`),
+        ...rules.exclude.map(tag => `Avoid ${attributeLabel(tag)}`)
+      ];
+      return options.length ? [`${type}: ${options.join(", ")}`] : [];
+    }).join(" · "))}</p>` : "";
+    const summary = moodResults.querySelector("#mood-result-summary");
+    const title = moodResults.querySelector("#mood-result-title");
+    if (title.textContent !== mood.name) {
+      title.textContent = mood.name;
+      typeHeading(title);
+    }
+    summary.textContent = items.length
+      ? `Estimated total ${moodPrice.format(cost / 100)} · ${items.length} of ${activeSlots.length} product types included.`
+      : !activeSlots.length ? "Select at least one product type for your look."
+        : activeSlots.some(([, , rules]) => rules?.keep) ? "This look cannot fit with its kept products and current filters. Raise the budget or ask to release a kept product."
+        : "No products fit these choices and budget. Try a wider budget or loosen a requirement.";
+
+    moodResults.querySelector("#mood-products").innerHTML = items.map(({ product, reason }) => {
+      const [url, image] = media[product.id] || [product.url, product.image];
+      const kept = saved.includes(product.id);
+      return `<article class="product-card mood-product">
+        <div class="product-art">
+          <img src="${E(image)}" alt="${E(product.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <span class="photo-fallback" hidden>Photo unavailable.</span>
+          <button type="button" class="save-button" data-save="${E(product.id)}"
+            aria-pressed="${kept}" aria-label="${kept ? "Remove" : "Save"} ${E(product.name)}">${kept ? "♥" : "♡"}</button>
+        </div>
+        <div class="product-body">
+          <span class="brand">${E(product.brand)} · ${E(product.type)}</span>
+          <h3>${E(product.name)}</h3>
+          <p class="small">${E(reason)} · Est. ${moodPrice.format(product.price)}</p>
+          <a class="brand-link" href="${E(url)}" target="_blank" rel="noopener noreferrer">View at brand (new tab)</a>
+          ${activeMood === "custom" ? `<div class="mood-item-actions">
+            <button type="button" class="text-button" data-mood-keep="${E(product.type)}"
+              aria-pressed="${mood.slots.some(([type, , rules]) => type === product.type && rules.keep === product.id)}">Keep this product</button>
+            <button type="button" class="text-button" data-mood-swap="${E(product.type)}">Swap</button>
+          </div>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  moodSection.querySelector("#mood-budget-form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (activeMood && moodBudget.checkValidity()) renderMoodLook();
+  });
+
+  function attributeLabel(tag) {
+    return tag.startsWith("format:") ? tag.slice(7)
+      : careQuestions.makeup[1].find(([value]) => value === tag)?.[1] || tag;
+  }
+
+  function appendMoodMessage(speaker, text) {
+    const entry = document.createElement("p");
+    const label = document.createElement("strong");
+    if (speaker === "You") entry.className = "mood-user";
+    label.textContent = speaker;
+    entry.append(label, document.createTextNode(text));
+    moodLog.append(entry);
+    if (moodLog.children.length > 12) moodLog.firstElementChild.remove();
+    moodLog.scrollTop = moodLog.scrollHeight;
+  }
+
+  const productWords = {
+    "Eyeshadow": /\b(?:eye ?shadows?|eyes?|lids?)\b/,
+    "Mascara": /\b(?:mascara|lashes|eyelashes)\b/,
+    "Eyeliner": /\b(?:eye ?liner|winged liner)\b/,
+    "Brow makeup": /\b(?:eye)?brows?\b/,
+    "Blush": /\b(?:blush|cheeks?)\b/,
+    "Bronzer": /\bbronzer\b/,
+    "Highlighter": /\bhighlighter\b/,
+    "Lip liner": /\blip liner\b/,
+    "Lip color": /\b(?:lip(?! liner)s?|lipstick|gloss|lipgloss|stain)\b/,
+    "Foundation": /\bfoundation\b/,
+    "Concealer": /\bconcealer\b/,
+    "Complexion tint": /\b(?:skin|complexion) tint\b/,
+    "Color corrector": /\bcolou?r corrector\b/,
+    "Primer": /\bprimer\b/,
+    "Setting powder": /\bpowder\b/,
+    "Setting spray": /\bsetting spray\b/
+  };
+  const finishWords = {
+    matte: /\bmatte\b/, dewy: /\b(?:dewy|glow|glowy|glowing|radiant)\b/,
+    natural: /\b(?:natural|everyday|minimal|subtle|clean|soft|no makeup)\b/,
+    shimmer: /\b(?:shimmer\w*|glitter\w*|sparkle|sparkly)\b/,
+    metallic: /\b(?:metallic|bronze|gold|silver)\b/,
+    glossy: /\b(?:gloss|glossy|lipgloss)\b/, sheer: /\bsheer\b/,
+    satin: /\bsatin\b/, stain: /\bstain\b/, waterproof: /\bwaterproof\b/,
+    volume: /\b(?:volume|voluminous|full lashes)\b/, length: /\b(?:length\w*|long lashes)\b/,
+    "full-coverage": /\bfull[ -]coverage\b/, medium: /\bmedium coverage\b/
+  };
+
+  function askForLook(prompt) {
+    moodInput.value = "";
+    appendMoodMessage("You", prompt);
+    const reply = message => appendMoodMessage("Rola", message);
+    const text = prompt.toLowerCase().replace(/no[ -]makeup/g, "natural");
+    const amount = text.match(/(?:\$\s*|(?:under|below|up to|budget(?: of)?|max)\s*)(\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(?:dollars?|usd|bucks)\b/);
+    const budget = amount ? Number(amount[1] || amount[2])
+      : customLook && moodBudget.checkValidity() ? moodBudget.valueAsNumber : preferences.budget;
+    if (budget > 150) return reply("Choose a total budget up to $150.");
+    const negative = /\b(?:no|not|without|avoid|skip|remove|exclude|drop|don’t want|don't want)\s+(?:any\s+)?$/;
+    function findWords(dictionary) {
+      const yes = [], no = [];
+      for (const [key, pattern] of Object.entries(dictionary)) {
+        const match = pattern.exec(text);
+        if (match) (negative.test(text.slice(0, match.index)) ? no : yes).push(key);
+      }
+      return [yes, no];
+    }
+    const [wanted, removed] = findWords(productWords);
+    const [finishes, avoid] = findWords(finishWords);
+    const bold = /\b(?:glam|bold|smokey|smoky|party|evening|dramatic|night)\b/.test(text);
+    const soft = finishes.includes("natural");
+    const glow = finishes.includes("dewy");
+    const previous = customLook?.slots.filter(([, , rules]) => !rules.disabled) || [];
+    const restart = /\b(?:new look|start over|only|just)\b/.test(text);
+    const base = restart ? [] : previous.map(([type]) => type);
+    if (!wanted.length && !finishes.length && !avoid.length && !bold && !removed.length &&
+        !/\b(?:look|makeup|bridal|wedding|work|school)\b/.test(text) && !amount) {
+      return reply("Which products or finish would you like? You can also set a total budget.");
+    }
+    const defaults = bold ? ["Eyeshadow", "Mascara", "Lip color"] : ["Blush", "Lip color", "Mascara"];
+    if (finishes.includes("matte") || finishes.includes("shimmer") || finishes.includes("metallic")) defaults[2] = "Eyeshadow";
+    const types = [...new Set([...base, ...wanted])].filter(type => !removed.includes(type));
+    if (!types.length && !base.length) types.push(...defaults.filter(type => !removed.includes(type)));
+    if (!types.length || types.length > 4) return reply("Choose one to four product types. Say “only” to replace your current look.");
+
+    const slots = types.map(type => {
+      const old = restart ? null : previous.find(([name]) => name === type);
+      const available = new Set(catalog.filter(p => p.type === type).flatMap(moodAttributes));
+      const defaults = bold ? ["metallic", "volume", "stain"] : glow ? ["dewy", "glossy", "shimmer"]
+        : soft ? ["natural", "sheer", "matte", "length"] : [];
+      const exclude = new Set([...(old?.[2].exclude || []), ...avoid]);
+      for (const tag of finishes) exclude.delete(tag);
+      const chosen = [...finishes, ...defaults, ...Object.keys(old?.[1] || {})];
+      const relevant = tag => available.has(tag) && !exclude.has(tag);
+      const preferred = Object.fromEntries(chosen.filter(relevant).map(tag => [tag, attributeLabel(tag)]));
+      const rules = { require: [], ...old?.[2], exclude: [...exclude].filter(tag => available.has(tag)) };
+      if (wanted.includes(type)) {
+        const current = displayedLook.find(item => item.product.type === type)?.product.id;
+        if (/\bkeep\b/.test(text)) rules.keep = current;
+        if (/\b(?:release|swap)\b/.test(text)) rules.keep = "";
+        if (/\bswap\b/.test(text)) rules.blocked = current;
+      }
+      return [type, preferred, rules];
+    });
+    customLook = { name: "Your custom look", slots };
+    activeMood = "custom";
+    moodBudget.value = budget;
+    moodResults.hidden = false;
+    renderMoodLook();
+    if (!displayedLook.length) return reply(document.querySelector("#mood-result-summary").textContent);
+    const total = displayedLook.reduce((sum, item) => sum + item.product.price, 0);
+    const names = displayedLook.map(item => item.product.type.toLowerCase());
+    const missing = types.filter(type => !names.includes(type.toLowerCase()));
+    const note = missing.length ? " I couldn’t fit " + missing.join(", ") + " within these limits." : "";
+    const shade = /\b(?:bronze|gold|silver|red|pink|brown|nude|peach|berry)\b/.test(text)
+      ? " Check the exact shade on the brand page." : "";
+    reply("I found " + names.join(", ") + " for about " + moodPrice.format(total) + "." + note + shade);
+  }
+
+  function resetMoodChat() {
+    moodInput.readOnly = false;
+    moodSend.disabled = false;
+    moodInput.value = "";
+    moodLog.replaceChildren();
+    moodStatus.textContent = "";
+    customLook = null;
+    if (activeMood !== "custom") return;
+    activeMood = "";
+    displayedLook = [];
+    moodResults.hidden = true;
+    moodResults.querySelector("#mood-products").replaceChildren();
+  }
+
+  moodInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!moodSend.disabled) moodChatForm.requestSubmit();
+    }
+  });
+  moodChatForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const prompt = moodInput.value.trim();
+    if (!prompt || prompt.length > 600) return;
+    askForLook(prompt);
+  });
+  moodChat.querySelector("#mood-chat-clear").addEventListener("click", () => {
+    resetMoodChat();
+    moodInput.focus();
+  });
+  moodChoices.addEventListener("change", event => {
+    if (activeMood !== "custom" || !moodBudget.checkValidity()) return;
+    const index = Number(event.target.dataset.moodSlot);
+    const rules = customLook.slots[index]?.[2];
+    if (!rules) return;
+    rules.disabled = !event.target.checked;
+    renderMoodLook();
+    moodChoices.querySelector(`[data-mood-slot="${index}"]`)?.focus();
+  });
+  moodResults.addEventListener("click", event => {
+    const button = event.target.closest("[data-mood-keep], [data-mood-swap]");
+    if (!button || activeMood !== "custom" || !moodBudget.checkValidity()) return;
+    const type = button.dataset.moodKeep || button.dataset.moodSwap;
+    const rules = customLook.slots.find(([slot]) => slot === type)?.[2];
+    const current = displayedLook.find(({ product }) => product.type === type)?.product.id;
+    if (!current || !rules) return;
+    if (button.dataset.moodKeep) {
+      rules.keep = rules.keep === current ? "" : current;
+    } else {
+      const previous = { ...rules };
+      rules.keep = "";
+      rules.blocked = current;
+      const alternate = buildMoodLook({ slots: customLook.slots.filter(([, , slot]) => !slot.disabled) }, moodBudget.valueAsNumber);
+      if (!alternate.items.some(({ product }) => product.type === type)) {
+        Object.assign(rules, previous);
+        notify("No alternate fits the current budget and choices.");
+        return;
+      }
+    }
+    renderMoodLook();
+    [...moodResults.querySelectorAll(button.dataset.moodKeep ? "[data-mood-keep]" : "[data-mood-swap]")]
+      .find(control => (control.dataset.moodKeep || control.dataset.moodSwap) === type)?.focus();
+  });
+
+  document.querySelector("#summary").addEventListener("change", event => {
+    if (!ready()) return;
+    const field = event.target;
+    const { name, value } = field;
+    const retainFocus = document.activeElement === field;
+    if (name === "budget") {
+      if (!field.checkValidity() || value === "") {
+        field.value = preferences.budget;
+        notify("Enter a budget from $5 to $150.");
+        return;
+      }
+      preferences.budget = Number(value);
+    } else if (["category", "type", "care", "detail", "shadeRange", "shadeUndertone", "concealerGoal"].includes(name)) {
+      preferences[name] = value;
+      if (name === "category") {
+        preferences.type = "Any";
+        preferences.care = "any";
+        preferences.detail = "";
+      }
+      if (!careOptions().some(([option]) => option === preferences.care)) preferences.care = "any";
+      if (!detailOptions().includes(preferences.detail)) preferences.detail = "";
+    } else return;
+    storePersonal();
+    renderResults();
+    if (retainFocus) document.querySelector(`#summary [name="${name}"]`)?.focus({ preventScroll: true });
+    notify("Recommendations updated.");
+  });
+
   renderResults = function () {
-    const products = catalog
+    if (activeMood && moodBudget.checkValidity()) renderMoodLook();
+    const products = productsForSelection()
       .filter(product =>
-        product.category === preferences.category &&
-        (
-          preferences.type === "Any" ||
-          product.type === preferences.type
-        ) &&
         product.price <= preferences.budget &&
         !personal.hidden.includes(product.id)
       )
       .sort((a, b) =>
-        Number(matchesPreference(b)) -
-        Number(matchesPreference(a)) ||
+        feedbackPenalty(a) - feedbackPenalty(b) ||
+        Number(matchesPreference(b)) + Number(matchesDetail(b)) -
+        Number(matchesPreference(a)) - Number(matchesDetail(a)) ||
+        skinMatches(b).length - skinMatches(a).length ||
+        routineScore(b) - routineScore(a) ||
         a.price - b.price
       );
 
-    document.querySelector("#results").hidden = false;
+    const results = document.querySelector("#results");
+    const wasHidden = results.hidden;
+    results.hidden = false;
 
-    document.querySelector("#result-title").textContent =
-      personal.name
-        ? `${personal.name}, this is your edit.`
-        : "Your personal edit.";
+    const title = document.querySelector("#result-title");
+    const titleText = personal.name ? `${personal.name}, here are your recommendations.` : "Your recommendations";
+    if (title.textContent !== titleText || wasHidden) {
+      title.textContent = titleText;
+      typeHeading(title);
+    }
 
     const matchingCount = products.filter(matchesPreference).length;
 
-    document.querySelector("#result-description").textContent =
+    const resultDescription =
       preferences.care === "any"
-        ? "Your selected category, product type, and budget set the boundaries. " +
-          "Lower-priced candidates appear first."
+        ? `Field notes · Exploring ${preferences.type === "Any" ? categories[preferences.category].name.toLowerCase() : preferences.type.toLowerCase()} within your $${preferences.budget} budget.`
         : `${matchingCount} candidate${
             matchingCount === 1 ? " has" : "s have"
           } a catalog description matching your preference. ` +
-          "We show those first, with any gaps explained.";
+          `Field notes · ${preferenceLabel()} was your starting point.`;
+    document.querySelector("#result-description").textContent = resultDescription +
+      (preferences.detail ? ` Additional preference: ${preferences.detail}.` : "") +
+      (products.some(product => skinMatches(product).length)
+        ? " Skincare preferences also guide rankings."
+        : "");
 
-    document.querySelector("#summary").innerHTML = [
-      categories[preferences.category].name,
-      preferences.type === "Any"
-        ? "Open to exploring"
-        : preferences.type,
-      preferenceLabel(),
-      `Up to $${preferences.budget}`
-    ].map(text => `<span>${E(text)}</span>`).join("") +
-      (
-        personal.hidden.length
-          ? `<button class="reset-hidden" data-restore>
-              Restore hidden products
-            </button>`
-          : ""
+    const filters = document.querySelector("#summary");
+    const optionMap = pairs => Object.fromEntries(pairs);
+    const category = categories[preferences.category];
+    const filterFields = [
+      ["category", "Category", optionMap(Object.entries(categories).map(([key, item]) => [key, item.name]))],
+      ["type", "Product type", optionMap([["Any", "All types"], ...category.types.map(type => [type, type])])],
+      ["care", "Preference", optionMap(careOptions())],
+      ["detail", "Format or style", optionMap([["", "No preference"], ...detailOptions().map(detail => [detail, detail])])]
+    ];
+    if (hasShadeStep() && preferences.type !== "Blush") {
+      filterFields.push(
+        ["shadeRange", "Shade range", optionMap([["none", "No preference"], ...shadeRanges.map(range => [range, shadeLabel(range)])])],
+        ["shadeUndertone", "Undertone", undertoneOptions]
       );
+      if (preferences.type === "Concealer") {
+        filterFields.push(["concealerGoal", "Concealer use", { match: "Match my complexion", brighten: "Brighten under my eyes" }]);
+      }
+    }
+    filters.innerHTML = `
+      ${filterFields.filter(([, , options]) => Object.keys(options).length > 1).map(([name, label, options]) =>
+        `<label>${label}<select name="${name}">${selectOptions(options, preferences[name])}</select></label>`
+      ).join("")}
+      <label>Max budget (USD)<input name="budget" type="number" min="5" max="150" step="1" value="${Math.round(preferences.budget)}"></label>
+      ${personal.hidden.length ? '<button type="button" class="reset-hidden" data-restore>Restore hidden products and clear feedback</button>' : ""}
+    `;
 
     document.querySelector("#products").innerHTML =
       products.length
-        ? products.map(productCard).join("")
+        ? products.map((product, index) => productCard(product, index)).join("")
         : `<div class="empty">
-            Your preferences are valid; our starter catalog is small.
             No candidates meet these filters right now.
-            Refine your edit or restore hidden products to explore more.
+            Adjust a filter above or restore hidden products to explore more.
           </div>`;
 
     const note = document.querySelector("#results > p.small");
@@ -882,12 +1779,79 @@
 
   /* PRIVACY AND PRODUCT FEEDBACK */
 
-  const shelfInfo = document.querySelector("#shelf > p.small");
+  const shelf = document.querySelector("#shelf");
+  const collectionControls = shelf.querySelector("#shelf-collections");
+  const collectionFilter = shelf.querySelector("#collection-filter");
+  let collections = [];
+  let collectionMembership = {};
+  let activeCollection = "";
 
-  if (shelfInfo) {
-    shelfInfo.textContent =
-      "Your shelf and notes belong to your signed-in account. Photos load from external brand or retailer servers.";
+  function collectionOptions(emptyLabel, selected) {
+    return selectOptions(Object.fromEntries([["", emptyLabel], ...collections.map(name => [name, name])]), selected);
   }
+
+  function collectionPicker(product) {
+    return collections.length ? `<label class="consult-fields">
+      Collection for ${E(product.name)}
+      <select data-collection-product="${E(product.id)}">
+        ${collectionOptions("No collection", collectionMembership[product.id] || "")}
+      </select>
+    </label>` : "";
+  }
+
+  renderShelf = function () {
+    collectionControls.hidden = !ready();
+    collectionFilter.innerHTML = collectionOptions("All saved products", activeCollection);
+    const products = catalog.filter(product => saved.includes(product.id) &&
+      (!activeCollection || collectionMembership[product.id] === activeCollection));
+    shelf.querySelector("#shelf-products").innerHTML = products.length
+      ? products.map((product, index) => productCard(product, index, true)).join("")
+      : `<div class="empty">${activeCollection
+        ? "This collection is empty. Choose All saved products to add an item."
+        : "Tap the heart on a product to keep it here."}</div>`;
+    shelf.querySelector("#clear-shelf").hidden = !saved.length || Boolean(activeCollection);
+  };
+
+  shelf.querySelector("#collection-form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (!ready()) return;
+    const input = event.currentTarget.querySelector("#collection-name");
+    const name = input.value.trim();
+    if (!name || collections.some(item => item.toLowerCase() === name.toLowerCase())) {
+      notify(name ? "You already have a collection with that name." : "Enter a collection name.");
+      return;
+    }
+    if (collections.length >= 40) {
+      notify("You can have up to 40 collections.");
+      return;
+    }
+    collections.push(name);
+    activeCollection = "";
+    input.value = "";
+    storePersonal();
+    renderShelf();
+    notify(`Created ${name}. Choose it on a saved product to add that product.`);
+  });
+
+  shelf.addEventListener("change", event => {
+    if (!ready()) return;
+    const select = event.target;
+    if (select === collectionFilter) {
+      activeCollection = select.value;
+      renderShelf();
+      return;
+    }
+    const id = select.dataset.collectionProduct;
+    if (!id || !saved.includes(id) || (select.value && !collections.includes(select.value))) return;
+    if (select.value) collectionMembership[id] = select.value;
+    else delete collectionMembership[id];
+    storePersonal();
+    notify(select.value ? `Added to ${select.value}.` : "Removed from the collection.");
+    if (activeCollection) {
+      renderShelf();
+      collectionFilter.focus();
+    }
+  });
 
   const forget = document.createElement("button");
   forget.type = "button";
@@ -899,7 +1863,7 @@
 
   forget.addEventListener("click", () => {
     if (!confirm(
-      "Reset your preferences, notes, and hidden products? " +
+      "Reset your preferences, notes, hidden products, and recommendation feedback? " +
       "Saved shelf products are managed separately."
     )) return;
 
@@ -907,15 +1871,12 @@
       name: personal.name,
       remember: true,
       notes: {},
-      hidden: []
+      hidden: [],
+      feedback: {},
+      shades: personal.shades
     };
 
-    preferences = {
-      category: "skincare",
-      type: "Any",
-      care: "any",
-      budget: 40
-    };
+    preferences = defaultPreferences();
 
     const stored = storePersonal();
 
@@ -940,7 +1901,43 @@
     const button = event.target.closest("button");
     if (!button) return;
 
+    if (button.dataset.shadeProduct) {
+      if (!ready()) return;
+      const { shadeProduct: id, shadeName: name } = button.dataset;
+      if (!shadeVariants(id).some(([variant]) => variant === name)) return;
+      const current = personal.shades[id] || [];
+      const removing = current.includes(name);
+      personal.shades[id] = removing ? current.filter(shade => shade !== name) : [...current, name];
+      if (!saved.includes(id)) {
+        saved = [...saved, id];
+        updateCount();
+        document.querySelectorAll(`[data-save="${id}"]`).forEach(heart => {
+          heart.textContent = "♥";
+          heart.setAttribute("aria-pressed", "true");
+          heart.setAttribute("aria-label", `Remove ${catalog.find(product => product.id === id).name}`);
+        });
+      }
+      storePersonal();
+      document.querySelectorAll(`[data-shade-product="${id}"]`).forEach(control => {
+        if (control.dataset.shadeName !== name) return;
+        control.setAttribute("aria-pressed", String(!removing));
+        control.textContent = removing ? "Save shade" : "✓ Saved";
+      });
+      if (removing && button.closest("#shelf")) {
+        renderShelf();
+        document.querySelector("#close-shelf").focus();
+      }
+      notify(removing ? "Shade removed from your shelf." : "Shade saved to your shelf.");
+      return;
+    }
+
     if (button.dataset.hide) {
+      if (!ready()) return;
+      const feedback = button.closest(".product-feedback");
+      const reason = feedback.querySelector("[data-feedback-reason]").value;
+      if (reason && feedback.querySelector("[data-use-feedback]").checked) {
+        personal.feedback[button.dataset.hide] = reason;
+      }
       if (!personal.hidden.includes(button.dataset.hide)) {
         personal.hidden.push(button.dataset.hide);
       }
@@ -949,6 +1946,8 @@
 
       if (!document.querySelector("#results").hidden) {
         renderResults();
+      } else if (activeMood && moodBudget.checkValidity()) {
+        renderMoodLook();
       }
 
       if (document.querySelector("#shelf").open) {
@@ -961,12 +1960,13 @@
           preventScroll: true
         });
 
-        notify("Hidden from your edit. You can restore it above.");
+        notify("Hidden from your recommendations. You can restore it above.");
       }
     }
 
     if (button.hasAttribute("data-restore")) {
       personal.hidden = [];
+      personal.feedback = {};
       storePersonal();
       renderResults();
 
@@ -994,29 +1994,6 @@
     }
   });
 
-  const story = document.querySelector(".story > div:last-child");
-
-  if (story) {
-    story.innerHTML = `
-      <p>
-        Your edit should reflect how you want a product to look,
-        feel, and fit your day. The consultation adapts to your
-        category, and you can refine your answers at any time.
-      </p>
-      <p>
-        Keep a shelf, record what you enjoy, and hide what you’d
-        rather leave behind. We’ll explain the descriptive
-        preferences behind each shortlist.
-      </p>
-      <p class="small">
-        This pilot uses editorial matching rules, not a clinically
-        validated model. Notes do not alter rankings.
-        We don’t infer allergies, diagnose skin, or predict
-        individual reactions. Scientific validation and a larger
-        verified catalog remain next steps.
-      </p>
-    `;
-  }
   /* REAL ACCOUNTS: Supabase email codes, private profiles and photos. */
   const accountDialog=document.createElement('dialog');
   accountDialog.id='rola-account';
@@ -1035,10 +2012,10 @@
   #rola-account .account-actions{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;align-items:center}
   #rola-account .account-photo{width:80px;height:80px;border-radius:50%;object-fit:cover;background:var(--bone);display:block;margin:20px 0}
   #rola-account .account-status{font-size:14px;line-height:1.7;color:var(--olive)}
-  #rola-account .account-error{color:#A42C39}
+  #rola-account .account-error{color:var(--error)}
   #rola-account fieldset{padding:0;border:0;margin:0;min-width:0}
   #rola-account .photo-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.7}
-  #rola-account .photo-consent input{margin-top:5px;accent-color:var(--ink)}
+  #rola-account .photo-consent input{margin-top:5px;accent-color:var(--accent)}
   #rola-account button:disabled{opacity:.55;cursor:wait}
   @media(max-width:650px){header nav{gap:15px;flex-wrap:wrap}}
   `;
@@ -1049,17 +2026,152 @@
   let pendingStart=null,email='',sent=false,authBusy=false,epoch=0;
   let pendingPhoto=null,previewURL=null,saveTimer=null,saveChain=Promise.resolve();
   let cloudMessage='Connecting…',connectionError='';
-  const defaultPreferences=()=>({category:'skincare',type:'Any',care:'any',budget:40});
+  const defaultPreferences=()=>({
+    category:'skincare', type:'Any', care:'any', detail:'', budget:40,
+    shadeRange:'none', shadeUndertone:'any', concealerGoal:'match', skinFeel:'any', skinGoal:'any', fragranceFree:false
+  });
   function report(message,error=false){
     const target=accountDialog.querySelector('#account-status');
     if(target){target.textContent=message;target.classList.toggle('account-error',error);}
   }
-  function snapshot(){return JSON.parse(JSON.stringify({preferences,saved,notes:personal.notes,hidden:personal.hidden}));}
+  const routineDialog = document.querySelector("#routine");
+  const routineForm = document.querySelector("#routine-form");
+  const routineList = document.querySelector("#routine-list");
+  const fields = routineForm.elements;
+  const removeRating = document.querySelector("#routine-remove");
+  const ratingLabels = { love: "Love", okay: "Okay", pass: "Not for me" };
+  const productName = p => p.brand + " " + p.name;
+  const nameKey = name => name.trim().replace(/\s+/g, " ").toLowerCase();
+  const byName = new Map(catalog.map(p => [nameKey(productName(p)), p]));
+  const kinds = [...new Set(catalog.map(p => p.type))].sort();
+  let routine = [];
+  let editing = -1;
+
+  for (const p of catalog) document.querySelector("#routine-options").append(new Option(productName(p), productName(p)));
+  fields.kind.add(new Option("Choose a type", ""));
+  for (const kind of kinds) fields.kind.add(new Option(kind, kind));
+  fields.kind.add(new Option("Other", "Other"));
+
+  function updateTraits() {
+    const match = byName.get(nameKey(fields.product.value));
+    fields.kind.disabled = !!match;
+    if (match) fields.kind.value = match.type;
+    const options = match ? [match] : catalog.filter(p => p.type === fields.kind.value);
+    const traits = [...new Set(options.flatMap(moodAttributes))].sort();
+    fields.trait.replaceChildren(new Option(match ? "Overall experience" : "Choose a feature for matching", ""));
+    for (const trait of traits) fields.trait.add(new Option(attributeLabel(trait), trait));
+    fields.trait.parentElement.hidden = !traits.length;
+  }
+
+  function editRating(index = -1) {
+    if (!ready()) return openAccount(() => editRating());
+    editing = index;
+    routineForm.reset();
+    fields.product.setCustomValidity("");
+    const item = routine[index];
+    removeRating.hidden = !item;
+    if (item) {
+      fields.product.value = item.name;
+      fields.kind.value = item.kind;
+      fields.rating.value = item.rating;
+      fields.reason.value = item.reason;
+    }
+    updateTraits();
+    if (item) fields.trait.value = item.trait;
+    routineDialog.showModal();
+    fields.product.focus();
+  }
+
+  function renderRoutine() {
+    routineList.innerHTML = routine.map((item, index) => {
+      const details = [ratingLabels[item.rating], item.trait && attributeLabel(item.trait), item.reason];
+      return `<article><div>${E(item.name)}
+        <p class="small">${E(details.filter(Boolean).join(" · "))}</p></div>
+        <button class="text-button" data-rating-index="${index}" aria-label="Edit ${E(item.name)}">Edit</button></article>`;
+    }).join("");
+  }
+
+  // An explicit feature narrows the signal. Free-form notes are never parsed.
+  function routineScore(product) {
+    let score = 0;
+    for (const item of routine) {
+      if (item.kind !== product.type || item.rating === "okay") continue;
+      const source = byName.get(nameKey(item.name));
+      const direction = item.rating === "love" ? 1 : -1;
+      if (source === product) return direction;
+      const traits = item.trait ? [item.trait] : source ? moodAttributes(source) : [];
+      if (traits.some(tag => moodAttributes(product).includes(tag))) score += direction;
+    }
+    return Math.sign(score) * 0.5;
+  }
+
+  function commitRoutine() {
+    routineDialog.close();
+    renderRoutine();
+    queueSave();
+    if (!document.querySelector("#results").hidden) renderResults();
+    else if (activeMood && moodBudget.checkValidity()) renderMoodLook();
+    document.querySelector("#routine-add").focus({ preventScroll: true });
+  }
+
+  document.querySelector("#routine-add").addEventListener("click", () => editRating());
+  routineDialog.querySelector(".close").addEventListener("click", () => routineDialog.close());
+  routineList.addEventListener("click", event => {
+    const button = event.target.closest("[data-rating-index]");
+    if (button) editRating(Number(button.dataset.ratingIndex));
+  });
+  fields.product.addEventListener("input", () => {
+    fields.product.setCustomValidity("");
+    updateTraits();
+  });
+  fields.kind.addEventListener("change", updateTraits);
+  removeRating.addEventListener("click", () => {
+    if (!ready() || editing < 0) return;
+    routine.splice(editing, 1);
+    commitRoutine();
+  });
+  routineForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!ready()) return;
+    const name = fields.product.value.trim();
+    const duplicate = routine.some((item, i) => i !== editing && nameKey(item.name) === nameKey(name));
+    if (!name || duplicate) {
+      fields.product.setCustomValidity(duplicate ? "Already added. Edit your existing rating." : "Enter a product.");
+      return fields.product.reportValidity();
+    }
+    const match = byName.get(nameKey(name));
+    routine[editing < 0 ? routine.length : editing] = {
+      name: match ? productName(match) : name,
+      kind: match?.type || fields.kind.value,
+      rating: fields.rating.value,
+      trait: fields.trait.value,
+      reason: fields.reason.value.trim()
+    };
+    commitRoutine();
+  });
+
+  function snapshot(){return JSON.parse(JSON.stringify({preferences,saved,routine,notes:personal.notes,hidden:personal.hidden,feedback:personal.feedback,shades:personal.shades,collections,collectionMembership}));}
   function resetState(){
-    personal={name:'',remember:true,notes:{},hidden:[]};
+    routine = [];
+    routineDialog.close();
+    routineForm.reset();
+    renderRoutine();
+    stopShadeCamera?.();
+    personal={name:'',remember:true,notes:{},hidden:[],feedback:{},shades:{}};
+    collections = [];
+    collectionMembership = {};
+    activeCollection = "";
     preferences=defaultPreferences();saved=[];updateCount();greet();
     document.querySelector('#results').hidden=true;
     document.querySelector('#products').replaceChildren();
+    resetMoodChat();
+    activeMood = "";
+    displayedLook = [];
+    moodResults.hidden = true;
+    moodBudget.value = "";
+    moodResults.querySelector("#mood-products").replaceChildren();
+    moodResults.querySelector("#mood-result-summary").textContent = "";
+    moodResults.querySelector("#mood-result-title").textContent = "";
     document.querySelector('#shelf-products').replaceChildren();
     if(document.querySelector('#shelf').open)document.querySelector('#shelf').close();
     if(document.querySelector('#consult').open)document.querySelector('#consult').close();
@@ -1067,14 +2179,46 @@
   function hydrate(row){
     resetState();personal.name=row.display_name;
     const s=row.settings||{},p=s.preferences||{};
+    if (Array.isArray(s.routine)) {
+      routine = s.routine.filter(item => item && Object.hasOwn(ratingLabels, item.rating) &&
+        ["name", "kind", "trait", "reason", "rating"].every(key => typeof item[key] === "string"));
+      renderRoutine();
+    }
+    if(shadeRanges.includes(p.shadeRange))preferences.shadeRange=p.shadeRange;
+    if(Object.hasOwn(undertoneOptions,p.shadeUndertone))preferences.shadeUndertone=p.shadeUndertone;
+    if(p.concealerGoal==='brighten')preferences.concealerGoal=p.concealerGoal;
+    if(Object.hasOwn(skinFeelOptions,p.skinFeel))preferences.skinFeel=p.skinFeel;
+    if(Object.hasOwn(skinGoalOptions,p.skinGoal))preferences.skinGoal=p.skinGoal;
+    preferences.fragranceFree=p.fragranceFree===true;
     if(categories[p.category]){
       preferences.category=p.category;
       preferences.type=categories[p.category].types.includes(p.type)?p.type:'Any';
-      preferences.care=careQuestions[p.category][1].some(x=>x[0]===p.care)?p.care:'any';
+      preferences.care=careOptions().some(([value])=>value===p.care)?p.care:'any';
+      if(detailOptions().includes(p.detail))preferences.detail=p.detail;
       if(Number.isFinite(p.budget))preferences.budget=Math.min(150,Math.max(5,p.budget));
     }
     if(Array.isArray(s.saved))saved=[...new Set(s.saved)].filter(id=>catalog.some(p=>p.id===id));
+    if (Array.isArray(s.collections)) {
+      for (const value of s.collections) {
+        if (typeof value !== "string") continue;
+        const name = value.trim().slice(0, 40);
+        if (name && !collections.some(item => item.toLowerCase() === name.toLowerCase())) collections.push(name);
+        if (collections.length === 40) break;
+      }
+    }
+    for (const id of saved) {
+      const name = s.collectionMembership?.[id];
+      if (collections.includes(name)) collectionMembership[id] = name;
+    }
     if(Array.isArray(s.hidden))personal.hidden=s.hidden.filter(id=>catalog.some(p=>p.id===id));
+    for (const id of personal.hidden) {
+      if (["price", "finish"].includes(s.feedback?.[id])) personal.feedback[id] = s.feedback[id];
+    }
+    for (const id of saved) {
+      if (!Array.isArray(s.shades?.[id])) continue;
+      const allowed = shadeVariants(id).map(([name]) => name);
+      personal.shades[id] = [...new Set(s.shades[id])].filter(name => allowed.includes(name));
+    }
     if(s.notes&&typeof s.notes==='object')for(const p of catalog){if(typeof s.notes[p.id]==='string')personal.notes[p.id]=s.notes[p.id].slice(0,1000);}
     updateCount();greet();
   }
@@ -1098,16 +2242,16 @@
     saveChain=task;return task;
   }
   function clearPreview(){if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;pendingPhoto=null;}
-  function header(){return '<div class="modal-header"><span class="eyebrow">Your personal Rola</span><button type="button" class="close" data-account-close aria-label="Close account">×</button></div>';}
+  function header(){if(!profilePage.hidden)return '';return '<div class="modal-header"><span class="eyebrow">Your personal Rola</span><button type="button" class="close" data-account-close aria-label="Close account">×</button></div>';}
   function renderAccount(){
     clearPreview();
     if(!client){accountDialog.innerHTML=header()+'<h2 id="account-title">A moment for you.</h2><p class="account-status" id="account-status" role="status"></p><button class="secondary" type="button" data-connect>Retry connection</button>';report(connectionError||'Connecting to sign-in…',!!connectionError);return;}
     if(!loaded){accountDialog.innerHTML=header()+'<h2 id="account-title">A moment for you.</h2><p class="account-status" id="account-status" role="status"></p><button class="secondary" type="button" data-reload>Retry loading profile</button>';report(connectionError||'Loading your profile…',!!connectionError);return;}
     if(!user){
-      accountDialog.innerHTML=header()+`<h2 id="account-title">Make Rola yours.</h2><p class="section-description">Sign in or create an account with a verification link sent to your email. No password to remember.</p><form id="email-form"><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" maxlength="254" required value="${E(email)}"><button class="primary" type="submit">${sent?'Send another email':'Continue with email'}</button></form>${sent?'<form id="code-form"><label for="account-code">If your email includes a code, enter it here</label><input id="account-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required><button class="primary" type="submit">Verify and continue</button></form>':''}<p class="small">You’ll stay signed in on this browser until you sign out. Only use this on a device you trust.</p><p class="account-status" id="account-status" role="status"></p>`;
+      accountDialog.innerHTML=header()+`<h2 id="account-title">Make Rola yours.</h2><p class="section-description">Sign in or join with an email link.</p><form id="email-form"><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" maxlength="254" required value="${E(email)}"><button class="primary" type="submit">${sent?'Send another email':'Continue with email'}</button></form>${sent?'<form id="code-form"><label for="account-code">If your email includes a code, enter it here</label><input id="account-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required><button class="primary" type="submit">Verify and continue</button></form>':''}<p class="small">Use a trusted browser. You’ll stay signed in until you sign out.</p><p class="account-status" id="account-status" role="status"></p>`;
       return;
     }
-    accountDialog.innerHTML=header()+`<h2 id="account-title">${profile?'Your space, your details.':'Let’s start with you.'}</h2><p class="small">Signed in as ${E(user.email||'your account')}</p><form id="profile-form"><fieldset><label for="account-name">What should we call you?</label><input id="account-name" maxlength="40" autocomplete="given-name" required value="${E(profile?.display_name||'')}"><img class="account-photo" id="account-photo" alt="Your profile photo" hidden><label for="account-file">Profile photo (optional)</label><input id="account-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG, PNG or WebP, up to 3 MB. Uploaded photos are resized and re-encoded. This is a profile picture, not a skin scan.</p><label class="photo-consent"><input type="checkbox" id="account-photo-consent"><span>If I select a photo, I agree to store it privately in my Rola account. It will not be used for skin analysis or model training.</span></label><button class="primary" type="submit">${profile?'Save profile':'Create my profile'}</button></fieldset></form><div class="account-actions">${profile?'<button class="text-button" type="button" data-edit-preferences>Edit beauty preferences</button><button class="text-button" type="button" data-sync>Retry sync</button>':''}${profile?.avatar_path?'<button class="text-button" type="button" data-remove-photo>Remove photo</button>':''}<button class="text-button" type="button" data-sign-out>Sign out</button></div><p class="account-status" id="account-status" role="status"></p>`;
+    accountDialog.innerHTML=header()+`<h2 id="account-title">${profile?'Account details':'Let’s start with you.'}</h2><p class="small">Signed in as ${E(user.email||'your account')}</p><form id="profile-form"><fieldset><label for="account-name">What should we call you?</label><input id="account-name" maxlength="40" autocomplete="given-name" required value="${E(profile?.display_name||'')}"><img class="account-photo" id="account-photo" alt="Your profile photo" hidden><label for="account-file">Profile photo (optional)</label><input id="account-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG, PNG or WebP, up to 3 MB. Uploaded photos are resized and re-encoded. This is a profile picture, not a skin scan.</p><label class="photo-consent"><input type="checkbox" id="account-photo-consent"><span>If I select a photo, I agree to store it privately in my Rola account. It will not be used for skin analysis or model training.</span></label><button class="primary" type="submit">${profile?'Save profile':'Create my profile'}</button></fieldset></form><div class="account-actions">${profile?'<button class="text-button" type="button" data-edit-preferences>Edit beauty preferences</button><button class="text-button" type="button" data-sync>Retry sync</button>':''}${profile?.avatar_path?'<button class="text-button" type="button" data-remove-photo>Remove photo</button>':''}<button class="text-button" type="button" data-sign-out>Sign out</button></div><p class="account-status" id="account-status" role="status"></p>`;
     report(profile?cloudMessage:'A name is all you need. Your photo is optional.');
     if(profile?.avatar_path)showPrivatePhoto(profile.avatar_path);
   }
@@ -1125,10 +2269,66 @@
   }
   function ready(){return !!(client&&loaded&&user&&profile?.display_name);}
   accountController={ready,request:openAccount,schedule:queueSave};
-  persistShelf=function(){queueSave();return true;};
-  accountButton.addEventListener('click',()=>openAccount());
+  persistShelf=function(){
+    for (const id of Object.keys(collectionMembership)) {
+      if (!saved.includes(id)) delete collectionMembership[id];
+    }
+    for (const id of Object.keys(personal.shades)) {
+      if (saved.includes(id)) continue;
+      delete personal.shades[id];
+      document.querySelectorAll(`[data-shade-product="${id}"]`).forEach(control => {
+        control.setAttribute("aria-pressed", "false");
+        control.textContent = "Save shade";
+      });
+    }
+    queueSave();
+    return true;
+  };
+  const homePage = document.querySelector("#home-page");
+  const profilePage = document.querySelector("#profile-page");
+  const homeTitle = document.title;
+
+  function syncProfilePage() {
+    const show = location.hash === "#profile" && ready();
+    if (show === !profilePage.hidden) return;
+    homePage.hidden = show;
+    profilePage.hidden = !show;
+    document.title = show ? "Your profile · Rola" : homeTitle;
+    if (show) {
+      document.querySelector("#profile-settings").append(accountDialog);
+      accountDialog.setAttribute("role", "region");
+      renderAccount();
+      if (!accountDialog.open) accountDialog.show();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      profilePage.querySelector("h1").focus({ preventScroll: true });
+    } else {
+      routineDialog.close();
+      accountDialog.close();
+      accountDialog.removeAttribute("role");
+      document.body.append(accountDialog);
+      clearPreview();
+      if (location.hash === "#explore") document.querySelector("#explore").scrollIntoView();
+    }
+  }
+
+  window.addEventListener("hashchange", syncProfilePage);
+  accountButton.addEventListener("click", () => {
+    if (!ready()) return openAccount();
+    if (location.hash === "#profile") syncProfilePage();
+    else location.hash = "profile";
+  });
+  document.querySelector("#back-to-top").addEventListener("click", event => {
+    if (profilePage.hidden) return;
+    event.preventDefault();
+    window.scrollTo({ top: 0 });
+  });
+  document.querySelector(".logo").addEventListener("click", event => {
+    if (profilePage.hidden) return;
+    event.preventDefault();
+    location.hash = "page-top";
+  });
   document.addEventListener('click',e=>{
-    const button=e.target.closest('#open-shelf,[data-save],#clear-shelf');
+    const button=e.target.closest('#open-shelf,[data-save],[data-shade-product],#clear-shelf');
     if(button&&!ready()){
       e.preventDefault();e.stopImmediatePropagation();
       openAccount(()=>{if(button.id==='open-shelf'){renderShelf();document.querySelector('#shelf').showModal();}});
@@ -1139,7 +2339,10 @@
     const field=accountDialog.querySelector('fieldset');if(field)field.disabled=value;
   }
   function afterProfile(){
-    accountButton.textContent='Your profile';accountDialog.close();clearPreview();
+    accountButton.textContent='Your profile';
+    if (!profilePage.hidden) { renderAccount(); return; }
+    accountDialog.close();clearPreview();
+    syncProfilePage();
     const start=pendingStart;pendingStart=null;if(start)start();
   }
   async function loadUser(session){
@@ -1147,6 +2350,7 @@
     if(user?.id===id&&loadPromise)return loadPromise;
     if(user?.id===id&&loaded)return;
     const version=++epoch;loaded=false;user=session?.user||null;profile=null;
+    syncProfilePage();
     clearTimeout(saveTimer);resetState();accountButton.textContent=user?'Your profile':'Sign in';
     if(!user){loaded=true;loadPromise=null;if(accountDialog.open)renderAccount();return;}
     loadPromise=(async()=>{
@@ -1154,7 +2358,7 @@
       if(version!==epoch)return;
       if(result.error){connectionError='Your profile could not load. Check the Supabase SQL setup and your connection.';throw result.error;}
       connectionError='';profile=result.data;loaded=true;cloudMessage='Saved to your account.';
-      if(profile)hydrate(profile);
+      if(profile){hydrate(profile);syncProfilePage();}
       if(!profile){renderAccount();if(!accountDialog.open)accountDialog.showModal();}
       else if(accountDialog.open){if(pendingStart)afterProfile();else renderAccount();}
     })();
@@ -1182,13 +2386,17 @@
     const b=e.target.closest('button');if(!b||authBusy)return;
     if(b.hasAttribute('data-account-close')){pendingStart=null;accountDialog.close();return;}
     if(b.hasAttribute('data-connect')||b.hasAttribute('data-reload')){await connect();return;}
-    if(b.hasAttribute('data-edit-preferences')){accountDialog.close();begin(null,true);return;}
+    if(b.hasAttribute('data-edit-preferences')){
+      if(!profilePage.hidden){ location.hash='page-top'; syncProfilePage(); }
+      else accountDialog.close();
+      begin(null,true);return;
+    }
     if(b.hasAttribute('data-sync')){busy(true);try{await flushSettings();}catch{}finally{busy(false);}return;}
     if(b.hasAttribute('data-sign-out')){
       busy(true);try{
         if(profile){try{await flushSettings();}catch{if(!confirm('Some changes have not synced. Sign out and discard those unsynced changes?'))return;}}
         const result=await client.auth.signOut({scope:'local'});if(result.error)throw result.error;
-        pendingStart=null;await loadUser(null);accountDialog.close();notify('Signed out on this browser.');
+        pendingStart=null;await loadUser(null);if(location.hash==='#profile')location.hash='page-top';accountDialog.close();notify('Signed out on this browser.');
       }catch{report('Sign-out did not complete. Check your connection or retry syncing first.',true);}finally{busy(false);}
     }
     if(b.hasAttribute('data-remove-photo')){
