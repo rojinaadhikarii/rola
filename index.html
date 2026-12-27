@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FFFBF4">
+<meta name="theme-color" content="#141311">
 <title>Rola — Beauty, on your terms.</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,11 +13,25 @@ rel="stylesheet">
 
 <style>
 :root {
-  --ink: #11120D;
-  --olive: #565449;
-  --bone: #D8CFBC;
-  --paper: #FFFBF4;
-  --line: #D8CFBC;
+  color-scheme: dark;
+  --paper: #141311;
+  --surface: #1d1b18;
+  --ink: #f4f0e9;
+  --olive: #c4bfb6;
+  --bone: #504b43;
+  --line: #746d61;
+  --accent: #bc9865;
+  --accent-hover: #d1af80;
+  --accent-ink: #141311;
+  --tint: #25221d;
+  --tint-hover: #383024;
+  --backdrop: #141311b8;
+  --photo-surface: #f2eee7;
+  --heart-surface: #25221d;
+  --heart-hover: #35312b;
+  --heart-border: #746d61;
+  --heart-red: #ff7181;
+  --error: #ff9ba8;
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "DM Sans", Arial, sans-serif;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -37,7 +51,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body:has(dialog[open]) { overflow: hidden; }
+body:has(dialog:modal) { overflow: hidden; }
 
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -46,8 +60,10 @@ a { color: inherit; }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--olive);
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
 
@@ -90,7 +106,7 @@ nav {
 .count {
   margin-left: 5px;
   font-size: 12px;
-  background: #D8CFBC65;
+  background: var(--tint-hover);
   border-radius: 50%;
   padding: 3px 7px;
 }
@@ -117,19 +133,17 @@ h1, h2, h3 {
 }
 
 .hero {
-  min-height: 650px;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
-  gap: 6%;
-  padding: 65px 0;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(54px, 9vw, 110px) 0 clamp(48px, 7vw, 84px);
+  text-align: center;
 }
 
 h1 {
-  font-size: clamp(68px, 7.4vw, 112px);
-  line-height: .92;
-  letter-spacing: -4px;
-  margin: 26px 0;
+  font-size: clamp(52px, 8vw, 104px);
+  line-height: 1.02;
+  letter-spacing: -.038em;
+  margin: 18px 0;
 }
 
 h1 em {
@@ -138,31 +152,28 @@ h1 em {
 }
 
 .hero-copy {
-  max-width: 410px;
+  max-width: 36ch;
+  margin: 0 auto 24px;
   color: var(--olive);
-  line-height: 1.85;
+  line-height: 1.7;
 }
 
 .primary, .secondary {
   min-height: 50px;
   padding: 14px 24px;
   border-radius: 6px;
-  transition:
-    transform .3s var(--ease),
-    background .3s,
-    box-shadow .3s;
+  transition: background-color .2s ease, border-color .2s ease;
 }
 
 .primary {
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
 }
 
 .primary:hover {
-  background: var(--olive);
-  box-shadow: 0 5px 15px #11120D12;
-  transform: translateY(-2px);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .secondary {
@@ -171,55 +182,12 @@ h1 em {
   background: transparent;
 }
 
-.secondary:hover { background: #D8CFBC45; }
-
-.primary:active, .secondary:active { transform: scale(.98); }
-
-.hero .primary { margin: 13px 0 17px; }
+.secondary:hover { background: var(--tint); }
 
 .small {
   font-size: 13px;
   line-height: 1.75;
   color: var(--olive);
-}
-
-.hero-art {
-  position: relative;
-  min-height: 480px;
-  border-radius: 160px 160px 12px 12px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 25% 15%, #FFFBF4BB, transparent 60%),
-    linear-gradient(135deg, #D8CFBC, #BDB39F);
-}
-
-.hero-art svg {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-}
-
-.art-note {
-  position: absolute;
-  bottom: 27px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: var(--olive);
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-
-.values-strip {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 23px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  color: var(--olive);
-  font-size: 14px;
 }
 
 .section {
@@ -238,7 +206,7 @@ h1 em {
 h2 {
   font-size: clamp(40px, 4.5vw, 64px);
   line-height: 1;
-  letter-spacing: -1.5px;
+  letter-spacing: -.025em;
   margin: 16px 0;
 }
 
@@ -248,62 +216,58 @@ h2 {
   max-width: 520px;
 }
 
+#explore {
+  padding-top: 0;
+}
+
+#explore .section-head {
+  margin-bottom: 16px;
+}
+
 .category-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
 }
 
 .category {
-  min-width: 0;
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  min-height: 52px;
+  padding: 8px 0;
+  border: 0;
   background: transparent;
   color: var(--ink);
-  text-align: left;
-  border-radius: 9px;
-  padding: 0;
-  overflow: hidden;
-  transition:
-    transform .45s var(--ease),
-    box-shadow .45s var(--ease);
+  font: 400 clamp(26px, 2.8vw, 38px)/1.15 var(--serif);
 }
 
-.category:hover {
-  transform: translateY(-7px);
-  box-shadow: 0 12px 25px #11120D0B;
-}
-
-.category-visual {
-  height: 185px;
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.category-symbol {
-  font-family: var(--serif);
-  font-size: 95px;
-  font-style: italic;
-  color: var(--olive);
-  opacity: .75;
-  transition: transform .6s var(--ease);
-}
-
-.category:hover .category-symbol {
-  transform: scale(1.12) rotate(-5deg);
+.category::after {
+  content: "";
+  width: .42em;
+  height: .42em;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  background: linear-gradient(135deg, transparent 46%, currentColor 47% 53%, transparent 54%);
+  color: var(--accent);
+  transition: translate .25s var(--ease);
 }
 
 .category-name {
-  display: block;
-  padding: 19px 17px;
-  font-size: 16px;
+  background: linear-gradient(var(--accent) 0 0) left bottom / 0 1px no-repeat;
+  transition: background-size .3s var(--ease);
+}
+
+.category:is(:hover, :focus-visible) { color: var(--accent-hover); }
+.category:is(:hover, :focus-visible) .category-name { background-size: 100% 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .category:is(:hover, :focus-visible)::after { translate: 2px -2px; }
 }
 
 .story {
-  background: #D8CFBC48;
-  padding: 45px;
-  border-radius: 10px;
+  border-top: 1px solid var(--line);
+  padding: 36px 0 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12%;
@@ -327,14 +291,6 @@ h2 {
   margin: 23px 0 30px;
 }
 
-.summary span {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  font-size: 13px;
-  color: var(--olive);
-}
-
 .product-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -353,14 +309,7 @@ h2 {
   height: 220px;
   display: grid;
   place-items: center;
-  background: var(--surface, #E8E0D0);
-}
-
-.product-monogram {
-  font-family: var(--serif);
-  font-style: italic;
-  color: #56544980;
-  font-size: 115px;
+  background: var(--photo-surface);
 }
 
 .save-button {
@@ -370,15 +319,15 @@ h2 {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #FFFBF4D9;
-  border: 1px solid #FFFBF4;
+  background: var(--heart-surface);
+  border: 1px solid var(--heart-border);
   color: var(--ink);
   font-size: 23px;
   transition: transform .25s var(--ease);
 }
 
 .save-button:hover { transform: scale(1.1); }
-.save-button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.save-button[aria-pressed="true"] { color: var(--heart-red); }
 
 .product-body { padding: 25px; }
 
@@ -431,13 +380,13 @@ dialog {
   border: 1px solid var(--line);
   border-radius: 15px;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--surface);
 }
 
 dialog[open] { animation: modal-in .4s var(--ease); }
 
 dialog::backdrop {
-  background: #11120D75;
+  background: var(--backdrop);
   backdrop-filter: blur(8px);
 }
 
@@ -469,7 +418,7 @@ dialog::backdrop {
   transition: background .3s;
 }
 
-.progress span.active { background: var(--ink); }
+.progress span.active { background: var(--accent); }
 
 .step h2 { font-size: 44px; }
 .step > p { color: var(--olive); line-height: 1.75; }
@@ -505,18 +454,18 @@ dialog::backdrop {
 }
 
 .option label:hover {
-  background: #D8CFBC35;
+  background: var(--tint);
   transform: translateY(-2px);
 }
 
 .option input:checked + label {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
 }
 
 .option input:focus-visible + label {
-  outline: 2px solid var(--olive);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -544,7 +493,7 @@ dialog::backdrop {
 
 input[type="range"] {
   width: 100%;
-  accent-color: var(--ink);
+  accent-color: var(--accent);
   margin: 22px 0;
 }
 
@@ -589,24 +538,17 @@ input[type="range"] {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@media (max-width: 950px) {
-  .category-grid { grid-template-columns: repeat(3, 1fr); }
-  .hero { gap: 30px; }
-  .hero-art { min-height: 430px; }
-  h1 { font-size: 85px; }
+@media (max-width: 900px) {
+  .category-grid { justify-content: flex-start; column-gap: 6vw; }
 }
 
 @media (max-width: 650px) {
   header { height: 82px; }
   nav { gap: 18px; }
-  .hero { grid-template-columns: 1fr; padding: 45px 0; }
-  h1 { font-size: 80px; }
-  .hero-art { min-height: 330px; }
-  .values-strip { flex-direction: column; gap: 13px; }
-  .category-grid { grid-template-columns: 1fr 1fr; }
-  .category-visual { height: 145px; }
+  .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .category { font-size: clamp(21px, 6vw, 26px); gap: .35em; }
   .section { padding: 50px 0; }
-  .story { grid-template-columns: 1fr; padding: 27px; gap: 8px; }
+  .story { grid-template-columns: 1fr; padding-top: 26px; gap: 8px; }
   .section-head, .results-header { align-items: start; flex-direction: column; }
   .product-grid { grid-template-columns: 1fr; }
   dialog { padding: 23px; }
@@ -627,7 +569,7 @@ input[type="range"] {
 </head>
 
 <body>
-<header>
+<header id="page-top" tabindex="-1">
   <a class="logo" href="./" aria-label="Rola home">rola.</a>
   <nav aria-label="Main navigation">
     <a class="text-button" href="#explore">Explore</a>
@@ -637,78 +579,20 @@ input[type="range"] {
   </nav>
 </header>
 
-<main>
+<main id="home-page">
   <section class="hero">
-    <div class="enter">
-      <p class="eyebrow">Your preferences. Your possibilities.</p>
-      <h1>A little<br>more <em>you.</em></h1>
-      <p class="hero-copy">
-        We value what you value. Find beauty and skincare
-        worth exploring, guided by what matters to you.
-      </p>
-      <button class="primary" data-start>Find your edit</button>
-      <p class="small">A few thoughtful questions. A place to start.</p>
-    </div>
-
-    <div class="hero-art enter" style="animation-delay:120ms">
-      <svg viewBox="0 0 500 500" role="img"
-        aria-label="Abstract illustration of beauty products in neutral tones">
-        <defs>
-          <linearGradient id="bottle" x1="0" x2="1">
-            <stop stop-color="#AE9172"/>
-            <stop offset=".5" stop-color="#E3CBAE"/>
-            <stop offset="1" stop-color="#BA9D7F"/>
-          </linearGradient>
-          <linearGradient id="dark" x1="0" x2="1">
-            <stop stop-color="#11120D"/>
-            <stop offset=".6" stop-color="#565449"/>
-            <stop offset="1" stop-color="#23241B"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="260" cy="398" rx="170" ry="24"
-          fill="#565449" opacity=".14"/>
-        <g transform="rotate(-10 210 260)">
-          <rect x="140" y="146" width="115" height="231"
-            rx="15" fill="url(#bottle)"/>
-          <rect x="148" y="85" width="99" height="72"
-            rx="7" fill="url(#dark)"/>
-          <rect x="151" y="173" width="5" height="169"
-            rx="2" fill="#FFFBF4" opacity=".3"/>
-          <text x="198" y="270" text-anchor="middle"
-            font-family="Georgia" font-size="38" fill="#11120D">rola.</text>
-          <text x="198" y="298" text-anchor="middle"
-            font-family="Arial" font-size="9" letter-spacing="3"
-            fill="#565449">DAILY RITUALS</text>
-        </g>
-        <g transform="rotate(12 330 300)">
-          <rect x="285" y="249" width="105" height="128"
-            rx="15" fill="#EAE1D0"/>
-          <rect x="282" y="222" width="111" height="40"
-            rx="8" fill="#565449"/>
-          <text x="337" y="330" text-anchor="middle"
-            font-family="Georgia" font-size="34" fill="#565449">r.</text>
-        </g>
-      </svg>
-      <span class="art-note">BEAUTY, ON YOUR TERMS.</span>
+    <div class="hero-content">
+      <p class="eyebrow">Beauty chosen with you in mind</p>
+      <h1>Beauty that feels like <em>you.</em></h1>
+      <p class="hero-copy">Find products that fit your style and budget.</p>
+      <button class="primary" data-start>Find my recommendations</button>
+      <p class="small hero-sign-in" id="hero-sign-in">Sign in to start and save favorites.</p>
     </div>
   </section>
 
-  <div class="values-strip">
-    <span>Consider your options</span>
-    <span>Understand the shortlist</span>
-    <span>Keep what speaks to you</span>
-  </div>
-
   <section class="section" id="explore">
     <div class="section-head">
-      <div>
-        <p class="eyebrow">Room for every ritual</p>
-        <h2>Where shall we begin?</h2>
-      </div>
-      <p class="section-description">
-        Your everyday essentials or something new.
-        Choose a category to make it personal.
-      </p>
+      <h2>Explore by category</h2>
     </div>
     <div class="category-grid" id="categories"></div>
   </section>
@@ -717,10 +601,10 @@ input[type="range"] {
     <div class="results-header">
       <div>
         <p class="eyebrow">A considered starting point</p>
-        <h2 id="result-title" tabindex="-1">Your personal edit.</h2>
+        <h2 id="result-title" tabindex="-1">Your recommendations</h2>
         <p class="section-description" id="result-description"></p>
       </div>
-      <button class="secondary" id="refine">Refine your edit</button>
+      <button class="secondary" id="refine">Edit survey answers</button>
     </div>
 
     <div class="summary" id="summary"></div>
@@ -734,35 +618,131 @@ input[type="range"] {
     </p>
   </section>
 
-  <section class="story" id="approach">
-    <div>
-      <p class="eyebrow">The Rola philosophy</p>
-      <h2>We value<br>what you value.</h2>
-    </div>
-    <div>
-      <p>
-        Beauty is personal. Your choices should have room for
-        your preferences, your routine, and your budget.
-      </p>
-      <p>
-        Rola helps you narrow the search and understand why an
-        option appears. Save possibilities to your shelf and
-        come back when you’re ready.
-      </p>
-      <p class="small">
-        This prototype filters an illustrative catalog by category,
-        product type, and budget. It does not assess your skin,
-        predict tolerability, or establish product effectiveness.
-        Scientific validation and verified product data are still needed.
-      </p>
+  <section class="story walkthrough" id="approach" aria-labelledby="approach-title">
+    <h2 id="approach-title">How Rola works</h2>
+    <div class="walkthrough-steps">
+      <details class="walkthrough-step" open>
+        <summary><span aria-hidden="true">01</span>Your preferences</summary>
+        <p>Choose a category and tell us how you want products to look and feel. The questions adapt to your choice. You can edit your answers anytime.</p>
+      </details>
+      <details class="walkthrough-step">
+        <summary><span aria-hidden="true">02</span>Your matches</summary>
+        <p>Rola compares product descriptions with your preferences and explains each pick. Rate products you already use in your profile to refine your matches.</p>
+      </details>
+      <details class="walkthrough-step">
+        <summary><span aria-hidden="true">03</span>Your shelf</summary>
+        <p>Save favorites, jot down what you like, and hide products you’d skip. Your notes don’t affect rankings.</p>
+      </details>
+      <details class="walkthrough-step">
+        <summary><span aria-hidden="true">04</span>About this pilot</summary>
+        <p>Rola uses editorial matching rules that haven’t been clinically validated. It can’t identify allergies, diagnose skin conditions, or predict reactions.</p>
+        <p>We plan to test these rules scientifically and expand the verified catalog.</p>
+      </details>
     </div>
   </section>
+
+  <section class="section mood-section" id="moods" aria-labelledby="mood-title">
+    <div class="section-head">
+      <div>
+        <h2 id="mood-title">Explore a look by mood</h2>
+        <p class="section-description">Get a full look within your budget.</p>
+      </div>
+    </div>
+    <details class="mood-chat" id="mood-chat" open>
+      <summary>
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 4Q11 13 19 14Q11 15 10 24Q9 15 1 14Q9 13 10 4ZM20 1Q20.5 6 25 6.5Q20.5 7 20 12Q19.5 7 15 6.5Q19.5 6 20 1Z"/>
+        </svg>
+        Describe your look
+      </summary>
+      <div class="mood-chat-log" id="mood-chat-log" role="log" aria-label="Look conversation"></div>
+      <form id="mood-chat-form">
+        <div class="mood-composer">
+          <textarea id="mood-chat-input" aria-label="Describe your look" aria-describedby="mood-privacy" maxlength="600" rows="2" required placeholder="Describe your style, products or budget…"></textarea>
+          <div class="mood-chat-actions">
+            <button type="button" class="text-button" id="mood-chat-clear">Clear chat</button>
+            <button type="submit" class="primary">Send
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10h14m-6-6 6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="small" id="mood-chat-status" role="status"></p>
+      <p class="small" id="mood-privacy">Matched on this device. Messages aren’t saved.</p>
+    </details>
+    <div class="mood-results" id="mood-results" hidden>
+      <div class="mood-results-head">
+        <h3 id="mood-result-title" tabindex="-1"></h3>
+        <form class="mood-budget" id="mood-budget-form">
+          <label for="mood-budget">Total budget (USD)</label>
+          <input id="mood-budget" type="number" min="0" max="150" step="0.01" required>
+          <button type="submit" class="secondary">Update look</button>
+        </form>
+      </div>
+      <div id="mood-choices" class="mood-choices" hidden></div>
+      <p class="small" id="mood-result-summary" role="status"></p>
+      <div class="product-grid" id="mood-products"></div>
+    </div>
+  </section>
+</main>
+
+<main id="profile-page" hidden>
+  <a class="text-button" href="#page-top">← Back to Rola</a>
+  <h1 tabindex="-1">Your profile</h1>
+  <div class="profile-grid">
+    <section id="profile-settings" aria-label="Account settings"></section>
+    <section class="profile-routine" aria-label="Product ratings">
+    <div class="routine-head">
+      <div>
+        <h2>What I already use</h2>
+        <p class="small">Rate products to personalize your picks.</p>
+      </div>
+      <button type="button" class="secondary" id="routine-add">+ Add product</button>
+    </div>
+    <div id="routine-list"></div>
+    </section>
+  </div>
 </main>
 
 <footer>
   <span>rola. &nbsp; Beauty, on your terms.</span>
   <span>Independent discovery prototype</span>
 </footer>
+
+<a class="back-to-top" id="back-to-top" href="#page-top" hidden>Back to top <span aria-hidden="true">↑</span></a>
+
+<dialog id="routine" aria-labelledby="routine-title">
+  <div class="modal-header">
+    <h2 id="routine-title">What I already use</h2>
+    <button type="button" class="close" aria-label="Close">×</button>
+  </div>
+  <form id="routine-form">
+    <label>Product
+      <input name="product" list="routine-options" placeholder="Search or enter a brand and product" maxlength="180" required autocomplete="off">
+    </label>
+    <datalist id="routine-options"></datalist>
+    <label>Product type<select name="kind" required></select></label>
+    <fieldset>
+      <legend>How do you feel about it?</legend>
+      <div class="routine-ratings">
+        <label><input type="radio" name="rating" value="love" required>Love</label>
+        <label><input type="radio" name="rating" value="okay">Okay</label>
+        <label><input type="radio" name="rating" value="pass">Not for me</label>
+      </div>
+    </fieldset>
+    <label>What stands out?<select name="trait"></select></label>
+    <label>Why? (optional)
+      <input name="reason" maxlength="240">
+    </label>
+    <!-- <p class="small">Love favors similar products. Not for me lowers them. Okay is neutral. Written notes don’t affect rankings.</p> -->
+    <div class="routine-actions">
+      <button type="button" class="text-button" id="routine-remove" hidden>Remove</button>
+      <button type="submit" class="primary">Save product</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="consult" aria-labelledby="question-title">
   <form id="consult-form">
@@ -791,37 +771,51 @@ input[type="range"] {
   </div>
   <h2 id="shelf-title">Your shelf.</h2>
   <p class="small">
-    Saved on this browser only. Other people using this browser
-    may see these products. Photos and health information are not collected.
+    Your account saves your shelf, shades, and collections.
+    Photos load from brands or retailers.
   </p>
+  <section class="shelf-collections" id="shelf-collections" aria-label="Shelf collections" hidden>
+    <form id="collection-form" class="consult-fields">
+      <label for="collection-name">New collection name</label>
+      <div class="collection-create">
+        <input id="collection-name" maxlength="40" required placeholder="Travel kit">
+        <button class="secondary" type="submit">Create collection</button>
+      </div>
+    </form>
+    <div class="consult-fields">
+      <label for="collection-filter">Show collection</label>
+      <select id="collection-filter"></select>
+    </div>
+  </section>
   <div id="shelf-products" class="product-grid"></div>
   <button class="text-button" id="clear-shelf">Clear saved products</button>
 </dialog>
 
 <div id="toast" role="status" hidden></div>
 
+<script src="catalog-additions.js"></script>
 <script>
 const $ = (selector) => document.querySelector(selector);
 
 const categories = {
   skincare: {
-    name: "Skincare", symbol: "s.", surface: "#E4DFD1",
+    name: "Skincare",
     types: ["Cleanser", "Moisturizer", "Serum"]
   },
   makeup: {
-    name: "Makeup", symbol: "m.", surface: "#DDCDBD",
+    name: "Makeup",
     types: ["Foundation", "Mascara", "Lip color"]
   },
   body: {
-    name: "Body", symbol: "b.", surface: "#DDD7C6",
+    name: "Body",
     types: ["Body wash", "Body lotion"]
   },
   hair: {
-    name: "Hair", symbol: "h.", surface: "#D3D4C8",
+    name: "Hair",
     types: ["Shampoo", "Conditioner", "Styling"]
   },
   fragrance: {
-    name: "Fragrance", symbol: "f.", surface: "#E4D8C8",
+    name: "Fragrance",
     types: ["Fresh", "Floral", "Warm"]
   }
 };
@@ -850,6 +844,14 @@ const catalog = [
 ].map(([id, category, type, brand, name, price]) => ({
   id, category, type, brand, name, price
 }));
+
+if (typeof catalogAdditions !== "undefined") {
+  catalog.push(...catalogAdditions);
+  for (const product of catalogAdditions) {
+    const types = categories[product.category].types;
+    if (!types.includes(product.type)) types.push(product.type);
+  }
+}
 
 let saved = [];
 
@@ -897,10 +899,7 @@ function persistShelf() {
 }
 
 $("#categories").innerHTML = Object.entries(categories).map(([key, item]) => `
-  <button class="category" data-category="${key}">
-    <span class="category-visual" style="--surface:${item.surface}">
-      <span class="category-symbol" aria-hidden="true">${item.symbol}</span>
-    </span>
+  <button class="category" type="button" data-category="${key}">
     <span class="category-name">${item.name}</span>
   </button>
 `).join("");
@@ -917,6 +916,7 @@ function radioOptions(name, choices, selected) {
         required
       >
       <label for="${name}-${index}">
+        <span class="option-check" aria-hidden="true">✓</span>
         ${escapeHTML(label)}
         ${subtitle ? `<small>${escapeHTML(subtitle)}</small>` : ""}
       </label>
@@ -952,14 +952,14 @@ function renderStep(moveFocus = false) {
   });
 
   $("#back").style.visibility = step ? "visible" : "hidden";
-  $("#next").textContent = step === 2 ? "See your edit" : "Continue";
+  $("#next").textContent = step === 2 ? "See my recommendations" : "Continue";
 
   const category = categories[preferences.category];
 
   if (step === 0) {
     $("#step").innerHTML = `
       <h2 id="question-title" tabindex="-1">What brings you here today?</h2>
-      <p>A daily essential, a new ritual, or a little discovery.</p>
+      <p>Pick a category.</p>
       ${radioOptions(
         "category",
         Object.entries(categories).map(([key, item]) => [key, item.name]),
@@ -992,7 +992,7 @@ function renderStep(moveFocus = false) {
   if (step === 2) {
     $("#step").innerHTML = `
       <h2 id="question-title" tabindex="-1">What feels comfortable?</h2>
-      <p>Your budget sets the boundary. You can change it anytime.</p>
+      <p>Adjust your budget anytime.</p>
       <div class="budget">
         <output id="budget-value" for="budget">$${preferences.budget}</output>
       </div>
@@ -1079,8 +1079,7 @@ function productCard(product, index) {
 
   return `
     <article class="product-card" style="--delay:${index * 70}ms">
-      <div class="product-art" style="--surface:${category.surface}">
-        <span class="product-monogram" aria-hidden="true">${category.symbol}</span>
+      <div class="product-art">
         <button class="save-button"
           data-save="${product.id}"
           aria-label="${isSaved ? "Remove" : "Save"} ${escapeHTML(product.name)}"
@@ -1148,7 +1147,7 @@ function renderShelf() {
   const products = catalog.filter(product => saved.includes(product.id));
 
   $("#shelf-products").innerHTML = products.length
-    ? products.map(productCard).join("")
+    ? products.map((product, index) => productCard(product, index, true)).join("")
     : `<div class="empty">
         A little room for possibility.
         Tap the heart on a product to keep it here.
