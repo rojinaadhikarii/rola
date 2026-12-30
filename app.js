@@ -1370,7 +1370,7 @@
         return [{
           product,
           reason: match >= 0 ? descriptions[priorities[match]] : rules?.keep ? "Kept from your look" : "Fits this part of the look",
-          score: preferenceScore + routineScore(product) - feedbackPenalty(product) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
+          score: (mood.scores?.[product.id] ?? (preferenceScore + routineScore(product) - feedbackPenalty(product))) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
         }];
       })
     );
@@ -1401,7 +1401,7 @@
   function renderMoodLook() {
     const mood = customLook;
     const activeSlots = mood.slots.filter(([, , rules]) => !rules?.disabled);
-    const { items, cost } = buildMoodLook({ slots: activeSlots }, moodBudget.valueAsNumber);
+    const { items, cost } = buildMoodLook({ ...mood, slots: activeSlots }, moodBudget.valueAsNumber);
     displayedLook = items;
     moodChoices.hidden = activeMood !== "custom";
     moodChoices.innerHTML = activeMood === "custom" ? mood.slots.map(([type, , rules], index) =>
@@ -1502,11 +1502,49 @@
     "full-coverage": /\bfull[ -]coverage\b/, medium: /\bmedium coverage\b/
   };
 
-  function askForLook(prompt) {
+  const pythonChat = document.querySelector('meta[name="rola-engine"]') && ["127.0.0.1", "localhost"].includes(location.hostname);
+  let pendingLook = null;
+
+  async function pythonRanking(prompt, signal) {
+    const products = catalog.filter(p => p.category === "makeup" && !personal.hidden.includes(p.id)).map(p => ({
+      id: p.id, tags: moodAttributes(p), saved: saved.includes(p.id),
+      rating: routineScore(p), penalty: feedbackPenalty(p),
+      preference: preferences.category === "makeup" ? Number(matchesPreference(p)) + Number(matchesDetail(p)) : 0
+    }));
+    const response = await fetch("/api/look", {
+      method: "POST", signal, credentials: "omit", redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, products, skin: customLook?.skin || preferences.skinFeel || "any" })
+    });
+    if (!response.ok) throw Error("Local engine unavailable");
+    return response.json();
+  }
+
+  async function askForLook(prompt) {
+    if (pendingLook) return;
     moodInput.value = "";
     appendMoodMessage("You", prompt);
     const reply = message => appendMoodMessage("Rola", message);
-    const text = prompt.toLowerCase().replace(/no[ -]makeup/g, "natural");
+    let ranking;
+    if (pythonChat) {
+      const controller = new AbortController();
+      pendingLook = controller;
+      moodSend.disabled = true;
+      moodStatus.textContent = "Matching products…";
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        ranking = await pythonRanking(prompt, controller.signal);
+      } catch {
+        // The loaded page can still match products without the local server.
+      } finally {
+        clearTimeout(timer);
+      }
+      if (pendingLook !== controller) return;
+      pendingLook = null;
+      moodSend.disabled = false;
+      moodStatus.textContent = ranking ? "" : "Using browser matching while Python is unavailable.";
+    }
+    const text = (prompt + " " + (ranking?.keywords || "")).toLowerCase().replace(/no[ -]makeup/g, "natural");
     const amount = text.match(/(?:\$\s*|(?:under|below|up to|budget(?: of)?|max)\s*)(\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(?:dollars?|usd|bucks)\b/);
     const budget = amount ? Number(amount[1] || amount[2])
       : customLook && moodBudget.checkValidity() ? moodBudget.valueAsNumber : preferences.budget;
@@ -1523,6 +1561,7 @@
     const [wanted, removed] = findWords(productWords);
     const [finishes, avoid] = findWords(finishWords);
     const bold = /\b(?:glam|bold|smokey|smoky|party|evening|dramatic|night)\b/.test(text);
+    const softGlam = /\bsoft[ -]glam\b/.test(text);
     const soft = finishes.includes("natural");
     const glow = finishes.includes("dewy");
     const previous = customLook?.slots.filter(([, , rules]) => !rules.disabled) || [];
@@ -1557,7 +1596,7 @@
       }
       return [type, preferred, rules];
     });
-    customLook = { name: "Your custom look", slots };
+    customLook = { name: "Your custom look", slots, scores: ranking?.scores, skin: ranking?.skin };
     activeMood = "custom";
     moodBudget.value = budget;
     moodResults.hidden = false;
@@ -1569,10 +1608,35 @@
     const note = missing.length ? " I couldn’t fit " + missing.join(", ") + " within these limits." : "";
     const shade = /\b(?:bronze|gold|silver|red|pink|brown|nude|peach|berry)\b/.test(text)
       ? " Check the exact shade on the brand page." : "";
-    reply("I found " + names.join(", ") + " for about " + moodPrice.format(total) + "." + note + shade);
+    const steps = {
+      eyeshadow: softGlam ? "blend a warm brown shadow across your lids" : "blend eyeshadow from your lash line toward the crease",
+      mascara: "brush mascara through your lashes for definition",
+      "lip color": softGlam ? "dab on a soft nude lip color" : "tap lip color onto the center of your lips and blend outward",
+      blush: "tap blush high on your cheeks and blend outward",
+      highlighter: "press a little highlighter onto the tops of your cheekbones",
+      eyeliner: "trace your upper lash line with short strokes",
+      foundation: "blend a thin layer of foundation outward from the center of your face",
+      concealer: "pat concealer onto areas where you want extra coverage",
+      bronzer: "sweep bronzer lightly over your temples and cheekbones"
+    };
+    const list = new Intl.ListFormat("en");
+    if (names.every(name => steps[name])) {
+      const instructions = list.format(names.map(name => steps[name]));
+      const intro = softGlam ? "For soft glam, " : glow ? "For a soft glow, " : bold ? "For a bold look, " : "";
+      const sentence = intro + instructions;
+      const count = names.length;
+      const price = count === 1 ? "This product costs" : "These " + count + " products total";
+      const colorNote = softGlam && (names.includes("eyeshadow") || names.includes("lip color"))
+        ? " Check shade options on the brand page." : shade;
+      reply(sentence[0].toUpperCase() + sentence.slice(1) + ". " + price + " about " + moodPrice.format(total) + "." + note + colorNote);
+    } else {
+      reply("I found " + list.format(names) + " for about " + moodPrice.format(total) + "." + note + shade);
+    }
   }
 
   function resetMoodChat() {
+    pendingLook?.abort();
+    pendingLook = null;
     moodInput.readOnly = false;
     moodSend.disabled = false;
     moodInput.value = "";
@@ -1624,7 +1688,7 @@
       const previous = { ...rules };
       rules.keep = "";
       rules.blocked = current;
-      const alternate = buildMoodLook({ slots: customLook.slots.filter(([, , slot]) => !slot.disabled) }, moodBudget.valueAsNumber);
+      const alternate = buildMoodLook({ ...customLook, slots: customLook.slots.filter(([, , slot]) => !slot.disabled) }, moodBudget.valueAsNumber);
       if (!alternate.items.some(({ product }) => product.type === type)) {
         Object.assign(rules, previous);
         notify("No alternate fits the current budget and choices.");
@@ -2107,6 +2171,7 @@
 
   function commitRoutine() {
     routineDialog.close();
+    if (customLook) customLook.scores = null;
     renderRoutine();
     queueSave();
     if (!document.querySelector("#results").hidden) renderResults();
