@@ -504,7 +504,7 @@ input[type="range"] {
   font-size: 13px;
 }
 
-#shelf { width: min(1050px, calc(100% - 24px)); }
+
 #shelf .product-grid { margin: 25px 0; }
 
 #toast {
@@ -570,12 +570,11 @@ input[type="range"] {
 
 <body>
 <header id="page-top" tabindex="-1">
-  <a class="logo" href="./" aria-label="Rola home">rola.</a>
+  <a class="logo" href="#page-top" aria-label="Rola home">rola.</a>
   <nav aria-label="Main navigation">
     <a class="text-button" href="#explore">Explore</a>
-    <button class="text-button" id="open-shelf">
-      Your shelf <span class="count" id="shelf-count">0</span>
-    </button>
+    <a class="text-button" href="#looks">Looks</a>
+    <a class="text-button" href="#saved" id="open-shelf">Your shelf <span class="count" id="shelf-count">0</span><span id="alert-dot" hidden aria-label="Price drop"></span></a>
   </nav>
 </header>
 
@@ -595,6 +594,16 @@ input[type="range"] {
       <h2>Explore by category</h2>
     </div>
     <div class="category-grid" id="categories"></div>
+    <div class="discovery-links" role="group" aria-label="Shopping tools">
+      <button class="text-button" data-compare="">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 6h14l-3-3M17 14H3l3 3"/></svg>
+        Compare products
+      </button>
+      <button class="text-button" id="open-scan">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 6V3h3m10 0h3v3M2 14v3h3m10 0h3v-3M6 7v6m3-6v6m2-6v6m3-6v6"/></svg>
+        Scan barcode
+      </button>
+    </div>
   </section>
 
   <section class="section" id="results" hidden aria-labelledby="result-title">
@@ -627,36 +636,33 @@ input[type="range"] {
       </details>
       <details class="walkthrough-step">
         <summary><span aria-hidden="true">02</span>Your matches</summary>
-        <p>Rola compares product descriptions with your preferences and explains each pick. Rate products you already use in your profile to refine your matches.</p>
+        <p>Rola compares product descriptions with your preferences and explains each pick. Rate products on <a href="#owned">your shelf</a> to refine your matches.</p>
       </details>
       <details class="walkthrough-step">
         <summary><span aria-hidden="true">03</span>Your shelf</summary>
         <p>Save favorites, jot down what you like, and hide products you’d skip. Your notes don’t affect rankings.</p>
       </details>
-      <details class="walkthrough-step">
+      <!-- <details class="walkthrough-step">
         <summary><span aria-hidden="true">04</span>About this pilot</summary>
         <p>Rola uses editorial matching rules that haven’t been clinically validated. It can’t identify allergies, diagnose skin conditions, or predict reactions.</p>
         <p>We plan to test these rules scientifically and expand the verified catalog.</p>
-      </details>
+      </details> -->
     </div>
   </section>
 
-  <section class="section mood-section" id="moods" aria-labelledby="mood-title">
-    <div class="section-head">
-      <div>
-        <h2 id="mood-title">Explore a look by mood</h2>
-        <p class="section-description">Get a full look within your budget.</p>
-      </div>
+</main>
+
+<main class="destination" id="looks-page" hidden>
+  <section class="mood-section" id="moods" aria-labelledby="mood-title">
+    <div class="destination-head">
+      <h1 id="mood-title" tabindex="-1">Build a look</h1>
+      <button class="secondary" data-try="center">Virtual try-on</button>
     </div>
-    <details class="mood-chat" id="mood-chat" open>
-      <summary>
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 4Q11 13 19 14Q11 15 10 24Q9 15 1 14Q9 13 10 4ZM20 1Q20.5 6 25 6.5Q20.5 7 20 12Q19.5 7 15 6.5Q19.5 6 20 1Z"/>
-        </svg>
-        Describe your look
-      </summary>
+    <div class="mood-chat" id="mood-chat">
       <div class="mood-chat-log" id="mood-chat-log" role="log" aria-label="Look conversation"></div>
       <form id="mood-chat-form">
+        <label for="mood-chat-input" class="look-prompt">Describe your look</label>
+        <label class="ownership"><input id="owned-only" type="checkbox"> Use only products I own</label>
         <div class="mood-composer">
           <textarea id="mood-chat-input" aria-label="Describe your look" aria-describedby="mood-privacy" maxlength="600" rows="2" required placeholder="Describe your style, products or budget…"></textarea>
           <div class="mood-chat-actions">
@@ -670,8 +676,11 @@ input[type="range"] {
         </div>
       </form>
       <p class="small" id="mood-chat-status" role="status"></p>
-      <p class="small" id="mood-privacy">Matched on this device. Messages aren’t saved.</p>
-    </details>
+      <div class="chat-foot">
+        <p class="small" id="mood-privacy">Your chat stays on this device.</p>
+        <a class="text-button" href="#owned">Manage my products ↗</a>
+      </div>
+    </div>
     <div class="mood-results" id="mood-results" hidden>
       <div class="mood-results-head">
         <h3 id="mood-result-title" tabindex="-1"></h3>
@@ -688,30 +697,123 @@ input[type="range"] {
   </section>
 </main>
 
-<main id="profile-page" hidden>
-  <a class="text-button" href="#page-top">← Back to Rola</a>
-  <h1 tabindex="-1">Your profile</h1>
-  <div class="profile-grid">
-    <section id="profile-settings" aria-label="Account settings"></section>
-    <section class="profile-routine" aria-label="Product ratings">
+<main id="shelf" class="destination" aria-labelledby="shelf-title" hidden>
+  <div class="destination-head">
+    <h1 id="shelf-title" tabindex="-1">Your shelf</h1>
+    <a class="text-button" href="#looks">Build a look ↗</a>
+  </div>
+  <nav class="shelf-nav" aria-label="Shelf sections">
+    <a href="#saved">Favorites</a>
+    <a href="#owned">My products</a>
+    <a href="#alerts">Price alerts<span id="drop-link" hidden></span></a>
+  </nav>
+  <section id="saved-panel" aria-label="Favorites">
+  <section class="shelf-collections" id="shelf-collections" aria-label="Shelf collections" hidden>
+    <div class="collection-create" id="filter-controls">
+      <select id="collection-filter" aria-label="Show collection"></select>
+      <button type="button" class="text-button" id="rename-collection" hidden>Rename</button>
+    </div>
+    <button class="text-button" id="new-collection" aria-expanded="false" aria-controls="collection-form">+ New collection</button>
+    <form id="collection-form" class="collection-create" hidden>
+      <input id="collection-name" aria-label="New collection name" maxlength="40" required placeholder="Collection name">
+      <button class="secondary" type="submit">Create</button>
+      <button class="text-button" id="cancel-create" type="button">Cancel</button>
+    </form>
+    <form id="rename-form" class="consult-fields" hidden>
+      <label for="rename-name">Rename collection</label>
+      <div class="collection-create">
+        <input id="rename-name" maxlength="40" required>
+        <button type="submit" class="secondary">Save</button>
+        <button type="button" class="text-button" id="rename-cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+  <div id="shelf-products" class="product-grid"></div>
+  <div class="chat-foot">
+    <!-- <p class="small">Photos load from brands or retailers.</p> -->
+    <button class="text-button" id="clear-shelf">Clear favorites</button>
+  </div>
+  </section>
+    <section id="owned-panel" hidden aria-label="Product ratings">
     <div class="routine-head">
       <div>
         <h2>What I already use</h2>
-        <p class="small">Rate products to personalize your picks.</p>
+        <p class="small">Rate products to refine your picks. Mark what you own to use it in Looks.</p>
       </div>
       <button type="button" class="secondary" id="routine-add">+ Add product</button>
     </div>
     <div id="routine-list"></div>
     </section>
+    <section id="watchlist" hidden><h2>Tracked products</h2>
+      <p class="small">Checked when you open Rola, using updated catalog prices. Retailer prices may differ.</p>
+      <div id="watch-items"></div>
+      <button class="text-button" data-compare="">Find a product to track ↗</button>
+    </section>
+</main>
+
+<main id="profile-page" class="destination" hidden>
+  <div class="destination-head"><h1 tabindex="-1">Your profile</h1></div>
+  <div class="profile-grid">
+    <section id="profile-settings" aria-label="Account settings"></section>
+    <section class="profile-options">
+      <h2>Beauty preferences</h2>
+      <p class="small">Refine your recommendations with your survey answers and product ratings.</p>
+      <button class="secondary" id="edit-survey">Edit preferences</button>
+      <a class="text-button" href="#owned">What I already use ↗</a>
+      <div id="reset-options"></div>
+    </section>
   </div>
 </main>
 
 <footer>
-  <span>rola. &nbsp; Beauty, on your terms.</span>
-  <span>Independent discovery prototype</span>
+  <span>rola. </span>
+  <!-- <span>Independent discovery prototype</span> -->
 </footer>
 
 <a class="back-to-top" id="back-to-top" href="#page-top" hidden>Back to top <span aria-hidden="true">↑</span></a>
+
+<dialog id="compare" aria-labelledby="compare-title">
+  <div class="modal-header"><h2 id="compare-title">Compare products</h2><button class="close" data-dismiss aria-label="Close">×</button></div>
+  <label class="consult-fields">Find a product
+    <input id="compare-search" type="search" placeholder="Brand or product name" maxlength="120">
+  </label>
+  <div id="search-results"></div>
+  <div id="comparison"></div>
+  <p class="small">Estimates in USD. Similar features don’t guarantee the same formula, shade or results.</p>
+</dialog>
+
+<dialog id="scan" aria-labelledby="scan-title">
+  <div class="modal-header"><h2 id="scan-title">Find by barcode</h2><button class="close" data-dismiss aria-label="Close">×</button></div>
+  <p class="small">Scan a UPC or EAN on your device. Link unrecognized codes to catalog products for your next visit.</p>
+  <video playsinline muted hidden aria-label="Barcode preview"></video>
+  <button class="secondary" id="start-scan">Scan with camera</button>
+  <form class="collection-create" id="code-form-local">
+    <input aria-label="Barcode digits" id="barcode" inputmode="numeric" required maxlength="18" placeholder="Enter barcode digits">
+    <button class="primary">Look up</button>
+  </form>
+  <p class="small" id="scan-status" role="status"></p>
+  <form id="link-code" class="consult-fields" hidden>
+    <label for="link-product">Product in Rola</label>
+    <input id="link-product" list="routine-options" required placeholder="Choose a catalog product">
+    <button class="secondary">Link to my account</button>
+  </form>
+</dialog>
+
+<dialog id="mirror" aria-labelledby="mirror-title">
+  <div class="modal-header"><h2 id="mirror-title">Try a color</h2><button class="close" data-dismiss aria-label="Close">×</button></div>
+  <p class="small">Illustrative colors only. Video stays on this device.</p>
+  <div class="shade-viewport" hidden><video playsinline muted aria-label="Makeup preview"></video><canvas></canvas></div>
+  <div class="consult-fields">
+    <label for="try-area">Placement</label>
+    <select id="try-area"><option value="center">Cheeks</option><option value="high">Cheekbones</option><option value="lip">Lips</option></select>
+    <label for="try-color">Color</label>
+    <select id="try-color"><option value="#bd5169">Rose</option><option value="#ce7755">Terracotta</option><option value="#852956">Berry</option><option value="#a56453">Cinnamon</option><option value="#c32138">Cherry</option></select>
+    <label for="try-strength">Intensity</label>
+    <input id="try-strength" type="range" min="0" max="85" value="45">
+  </div>
+  <p role="status" class="small" id="try-status"></p>
+  <button class="primary" id="start-preview">Start camera</button>
+</dialog>
 
 <dialog id="routine" aria-labelledby="routine-title">
   <div class="modal-header">
@@ -732,6 +834,7 @@ input[type="range"] {
         <label><input type="radio" name="rating" value="pass">Not for me</label>
       </div>
     </fieldset>
+    <label class="ownership"><input type="checkbox" name="owned" checked> I own this product</label>
     <label>What stands out?<select name="trait"></select></label>
     <label>Why? (optional)
       <input name="reason" maxlength="240">
@@ -761,34 +864,6 @@ input[type="range"] {
       <button type="submit" class="primary" id="next">Continue</button>
     </div>
   </form>
-</dialog>
-
-<dialog id="shelf" aria-labelledby="shelf-title">
-  <div class="modal-header">
-    <span class="eyebrow">Keep your possibilities close</span>
-    <button class="close" type="button" id="close-shelf"
-      aria-label="Close shelf">×</button>
-  </div>
-  <h2 id="shelf-title">Your shelf.</h2>
-  <p class="small">
-    Your account saves your shelf, shades, and collections.
-    Photos load from brands or retailers.
-  </p>
-  <section class="shelf-collections" id="shelf-collections" aria-label="Shelf collections" hidden>
-    <form id="collection-form" class="consult-fields">
-      <label for="collection-name">New collection name</label>
-      <div class="collection-create">
-        <input id="collection-name" maxlength="40" required placeholder="Travel kit">
-        <button class="secondary" type="submit">Create collection</button>
-      </div>
-    </form>
-    <div class="consult-fields">
-      <label for="collection-filter">Show collection</label>
-      <select id="collection-filter"></select>
-    </div>
-  </section>
-  <div id="shelf-products" class="product-grid"></div>
-  <button class="text-button" id="clear-shelf">Clear saved products</button>
 </dialog>
 
 <div id="toast" role="status" hidden></div>
@@ -1181,9 +1256,9 @@ document.addEventListener("click", event => {
     );
   });
 
-  if ($("#shelf").open && removing) {
+  if (!$("#shelf").hidden && removing) {
     renderShelf();
-    $("#close-shelf").focus();
+    $("#shelf-title").focus();
   }
 
   notify(persisted
@@ -1192,15 +1267,8 @@ document.addEventListener("click", event => {
   );
 });
 
-$("#open-shelf").addEventListener("click", () => {
-  renderShelf();
-  $("#shelf").showModal();
-});
-
-$("#close-shelf").addEventListener("click", () => $("#shelf").close());
-
 $("#clear-shelf").addEventListener("click", () => {
-  if (!confirm("Remove all saved products from this browser?")) return;
+  if (!confirm("Clear all saved products from your account?")) return;
 
   saved = [];
   const persisted = persistShelf();
@@ -1214,7 +1282,7 @@ $("#clear-shelf").addEventListener("click", () => {
     button.setAttribute("aria-label", `Save ${product.name}`);
   });
 
-  $("#close-shelf").focus();
+  $("#shelf-title").focus();
 
   notify(persisted
     ? "Your shelf has been cleared"

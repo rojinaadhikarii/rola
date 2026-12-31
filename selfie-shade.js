@@ -150,7 +150,7 @@ export async function estimateShade(file, isCurrent) {
 
 
 // The overlay is drawn from actual landmarks. Frames never leave the device.
-export async function startShadeCamera({ video, overlay, signal, getBlushPlacement, onCameraOn, onFrame, onError }) {
+export async function startShadeCamera({ video, overlay, signal, getBlushPlacement, getTint, onCameraOn, onFrame, onError }) {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new ShadeScanError("Camera access requires HTTPS or localhost. You can upload a photo or choose a range manually.");
   }
@@ -183,7 +183,7 @@ export async function startShadeCamera({ video, overlay, signal, getBlushPlaceme
 
   function readLiveShade(faces) {
     if (getBlushPlacement && faces.length === 1) {
-      return { range: null, message: "Placement follows your cheeks as you move." };
+      return { range: null, message: "Color follows your face as you move." };
     }
     try {
       if (faces.length === 1) {
@@ -220,6 +220,26 @@ export async function startShadeCamera({ video, overlay, signal, getBlushPlaceme
   }
 
   function drawBlush(face) {
+    const {color, alpha} = getTint?.() || {color: "#c45169", alpha: .5};
+    if (getBlushPlacement() === "lip") {
+      lines.save();
+      lines.beginPath();
+      for (const loop of [
+        [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],
+        [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]
+      ]) {
+        loop.forEach((index,i) => {
+          const point = face[index];
+          lines[i ? "lineTo" : "moveTo"](point.x * overlay.width, point.y * overlay.height);
+        });
+        lines.closePath();
+      }
+      lines.fillStyle = color;
+      lines.globalAlpha = alpha;
+      lines.fill("evenodd");
+      lines.restore();
+      return;
+    }
     const high = getBlushPlacement() === "high";
     const points = high ? [50, 280] : [101, 330];
     const radius = Math.hypot(
@@ -234,8 +254,9 @@ export async function startShadeCamera({ video, overlay, signal, getBlushPlaceme
       lines.rotate(high ? (side ? -1 : 1) * Math.PI / 6 : 0);
       lines.scale(1, high ? 0.53 : 0.75);
       const tint = lines.createRadialGradient(0, 0, 0, 0, 0, radius);
-      tint.addColorStop(0, "rgba(196, 81, 105, .5)");
-      tint.addColorStop(1, "rgba(196, 81, 105, 0)");
+      lines.globalAlpha = alpha;
+      tint.addColorStop(0, color);
+      tint.addColorStop(1, color + "00");
       lines.fillStyle = tint;
       lines.fillRect(-radius, -radius, radius * 2, radius * 2);
       lines.restore();

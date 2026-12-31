@@ -96,7 +96,7 @@ def home():
 
 @app.get("/{asset}")
 def static_asset(asset: str):
-    if asset not in {"app.js", "style.css", "catalog-additions.js", "selfie-shade.js"}:
+    if asset not in {"app.js", "style.css", "catalog-additions.js", "selfie-shade.js", "barcode.js"}:
         raise HTTPException(404)
     return FileResponse(ROOT / asset)
 

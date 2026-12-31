@@ -46,7 +46,7 @@
       flex-direction: column;
     }
 
-    .product-body h3 { min-height: 62px; }
+    .product-body h3 { margin: 8px 0; }
     .save-button {
       z-index: 2;
       display: flex;
@@ -57,14 +57,6 @@
       font-family: Arial, sans-serif;
       font-size: 23px;
     }
-    .product-match {
-      padding: 12px 14px;
-      background: var(--tint);
-      border-radius: 5px;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
     .brand-link {
       display: inline-flex;
       justify-content: center;
@@ -80,15 +72,6 @@
     .brand-link:hover { background: var(--tint-hover); }
 
     .product-body details { margin: 15px 0 20px; }
-
-    .product-tools {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-top: 12px;
-    }
-
-    .product-tools button { font-size: 13px; }
 
     .personal-label {
       display: block;
@@ -150,12 +133,10 @@
       font-size: 13px;
     }
 
-    #shelf h2 { margin-top: 20px; }
+
     .empty { grid-column: 1 / -1; }
 
-    @media (max-width: 650px) {
-      .product-body h3 { min-height: 0; }
-    }
+
   `;
 
   document.head.append(style);
@@ -1155,19 +1136,16 @@
 
     const related = product.category === preferences.category;
     const matchLabels = related ? [
-      product.type,
-      matchesPreference(product) && preferenceLabel(),
-      matchesDetail(product) && product.detail,
+      explainProduct(product),
+      ...skinMatches(product),
       product.price <= preferences.budget && `Within $${preferences.budget} budget`
     ].filter(Boolean) : [];
     const savedShades = shadeVariants(product.id).filter(([name]) => personal.shades[product.id]?.includes(name));
 
-    const reason = related && matchesPreference(product)
-      ? `Its catalog description matches your preference: ${
-          preferenceLabel().toLowerCase()
-        }.`
-      : "Compare its description with what you enjoy; " +
-        "a personal fit has not been established.";
+    const ownedHint = ownershipHint(product);
+    const key = (inShelf ? "shelf-" : "result-") + product.id;
+    const tool = (id, text) => `<button type="button" class="text-button" data-panel
+      aria-expanded="false" aria-controls="${key}-${id}">${text}</button>`;
 
     return `
       <article class="product-card"
@@ -1204,42 +1182,26 @@
             ${E(product.type)} · Est. $${Number.isInteger(product.price) ? product.price : product.price.toFixed(2)}
           </p>
 
-          ${!inShelf && matchLabels.length ? `<p class="small match-summary"><strong>Why this matched</strong><br>${matchLabels.map(E).join(" · ")}</p>` : ""}
-          <p class="product-match">${E(reason)}</p>
-          ${related && matchesDetail(product)
-            ? `<p class="small">Matches your choice of ${E(product.detail.toLowerCase())}.</p>`
-            : ""}
-          ${related && skinMatches(product).length
-            ? `<p class="small">Catalog descriptions align with ${E(skinMatches(product).join(", "))}.</p>`
-            : ""}
+          ${ownedHint ? `<p class="small owned-hint">${E(ownedHint)}</p>` : ""}
           ${inShelf
-            ? (savedShades.length ? `<details class="foundation-shades" open><summary>Saved shades</summary>${shadeTiles(product, savedShades)}</details>` : "")
+            ? (savedShades.length ? `<details class="foundation-shades"><summary>Saved shades</summary>${shadeTiles(product, savedShades)}</details>` : "")
             : shadeShortlist(product)}
 
-          <details>
-            <summary>Why it’s here, and what to check</summary>
-
-            <p>
-              In your edit, category, product type, budget,
-              and your hidden-product list are filters.
-              Matching product descriptions raise the ranking.
-              Lower price breaks ties.
-              Your name does not affect ranking.
-            </p>
-
-            <p>
-              ${
-                related &&
-                preferences.care !== "any" &&
-                !matchesPreference(product)
-                  ? "We do not have a matching description for your chosen preference. "
-                  : ""
-              }
-              These editorial descriptions are not proof of
-              tolerability, effectiveness, or shade suitability.
-              Confirm the exact formula and size with the brand;
-              photos may show another size or shade.
-            </p>
+          <a class="brand-link product-visit" href="${E(url)}" target="_blank"
+            rel="noopener noreferrer" aria-label="View ${E(product.name)} at brand (new tab)">
+            View at brand <span aria-hidden="true">↗</span>
+          </a>
+          <div class="product-tools">
+            ${tool("info", "Details")}
+            <button type="button" class="text-button" data-compare="${E(product.id)}">Compare</button>
+            ${tool("notes", personal.notes[product.id] ? "My note" : "Add note")}
+            ${tool("feedback", "Not for me")}
+          </div>
+          <div class="product-panel" id="${key}-info" hidden>
+            ${!inShelf && matchLabels.length ? `<p>${[...new Set(matchLabels)].map(E).join(" · ")}</p>` : ""}
+            ${!inShelf && related && preferences.care !== "any" && !matchesPreference(product)
+              ? "<p>The description doesn’t confirm your preferred features.</p>" : ""}
+            <p>Check the formula, size and shade with the brand. Photos may vary.</p>
 
             ${
               product.id === "b3"
@@ -1251,23 +1213,9 @@
                 : ""
             }
 
-            <p class="photo-credit">
-              Photo source: ${E(photoSource)}.
-              External image hosts receive a request when photos load.
-            </p>
-          </details>
-
-          <a
-            class="brand-link"
-            href="${E(url)}"
-            target="_blank"
-            rel="noopener noreferrer">
-            View at brand
-            <span class="small">&nbsp; (new tab)</span>
-          </a>
-
-          <details class="product-feedback">
-            <summary>Not for me</summary>
+            <p class="photo-credit">Photo from ${E(photoSource)}. Images load from external sites.</p>
+          </div>
+          <div class="product-panel product-feedback" id="${key}-feedback" hidden>
             <div class="consult-fields">
               <label>Reason (optional)
                 <select data-feedback-reason>
@@ -1276,22 +1224,15 @@
                   <option value="finish">Wrong finish or texture</option>
                 </select>
               </label>
-              <label><input type="checkbox" data-use-feedback> Use this reason for future recommendations</label>
+              <label><input type="checkbox" data-use-feedback> Apply to future picks</label>
               <button type="button" class="text-button" data-hide="${product.id}">Hide product</button>
             </div>
-          </details>
-
-          <details>
-            <summary>Your experience with this product</summary>
-
-            <label class="small" for="note-${product.id}">
-              What did you like or want to change?
-              Avoid adding private health details.
-            </label>
-
+          </div>
+          <div class="product-panel" id="${key}-notes" hidden>
+            <label class="small" for="note-${key}">Your note · Leave out private health details.</label>
             <textarea
               class="product-note"
-              id="note-${product.id}"
+              id="note-${key}"
               maxlength="1000"
               placeholder="Texture, finish, scent, wear…">${
                 E(
@@ -1303,19 +1244,10 @@
 
             <button type="button" class="text-button"
               data-note="${product.id}">
-              Save my note
+              Save note
             </button>
-
-            <p class="small">
-              ${
-                personal.remember
-                  ? "Saved to your account after sync succeeds."
-                  : "Changes are queued for your account."
-              }
-              Notes are for your reference and do not
-              train a model or change rankings.
-            </p>
-          </details>
+            <p class="small">Notes sync to your account and don’t affect rankings.</p>
+          </div>
         </div>
       </article>
     `;
@@ -1352,8 +1284,20 @@
     return [...productTags(product), ...(product.detail ? [`format:${product.detail}`] : [])];
   }
 
+  const ownedOnly = document.querySelector("#owned-only");
+  function ownedExtras() {
+    return routine.flatMap((item,index) => item.owned && item.rating !== "pass" &&
+      !byName.has(nameKey(item.name)) && categories.makeup.types.includes(item.kind)
+      ? [{id:"owned-" + index, category:"makeup", type:item.kind, name:item.name, brand:"Your collection",
+          tags:item.trait ? [item.trait] : [], custom:true, price:0}] : []);
+  }
+  function lookCost(product) {
+    return product.custom || ratingFor(product)?.owned ? 0 : product.price;
+  }
   function buildMoodLook(mood, budget) {
-    const groups = mood.slots.map(([type, descriptions, rules]) => catalog
+    const candidates = [...catalog, ...ownedExtras()].filter(p => p.category === "makeup" &&
+      ratingFor(p)?.rating !== "pass" && (!ownedOnly.checked || lookCost(p) === 0));
+    const groups = mood.slots.map(([type, descriptions, rules]) => candidates
       .filter(product => product.category === "makeup" && product.type === type &&
         !personal.hidden.includes(product.id))
       .flatMap(product => {
@@ -1370,7 +1314,7 @@
         return [{
           product,
           reason: match >= 0 ? descriptions[priorities[match]] : rules?.keep ? "Kept from your look" : "Fits this part of the look",
-          score: (mood.scores?.[product.id] ?? (preferenceScore + routineScore(product) - feedbackPenalty(product))) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
+          score: (lookCost(product) === 0 ? 8 : 0) + (mood.scores?.[product.id] ?? (preferenceScore + routineScore(product) - feedbackPenalty(product))) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
         }];
       })
     );
@@ -1387,7 +1331,7 @@
       }
       if (!mood.slots[index][2]?.keep) assemble(index + 1, items, cost, score);
       for (const item of groups[index]) {
-        const nextCost = cost + Math.round(item.product.price * 100);
+        const nextCost = cost + Math.round(lookCost(item.product) * 100);
         if (nextCost <= limit) assemble(index + 1, [...items, item], nextCost, score + item.score);
       }
     }
@@ -1422,12 +1366,16 @@
       typeHeading(title);
     }
     summary.textContent = items.length
-      ? `Estimated total ${moodPrice.format(cost / 100)} · ${items.length} of ${activeSlots.length} product types included.`
+      ? `Estimated new spending ${moodPrice.format(cost / 100)} · ${items.length} of ${activeSlots.length} product types included.`
       : !activeSlots.length ? "Select at least one product type for your look."
         : activeSlots.some(([, , rules]) => rules?.keep) ? "This look cannot fit with its kept products and current filters. Raise the budget or ask to release a kept product."
+        : ownedOnly.checked ? "No owned matches. Mark products you own under Your shelf → My products or turn off the owned-only filter."
         : "No products fit these choices and budget. Try a wider budget or loosen a requirement.";
 
     moodResults.querySelector("#mood-products").innerHTML = items.map(({ product, reason }) => {
+      if (product.custom) return `<article class="product-card mood-product"><div class="product-body">
+        <span class="brand">Already owned · ${E(product.type)}</span><h3>${E(product.name)}</h3>
+        <p class="small">${E(reason)}</p></div></article>`;
       const [url, image] = media[product.id] || [product.url, product.image];
       const kept = saved.includes(product.id);
       return `<article class="product-card mood-product">
@@ -1440,7 +1388,8 @@
         <div class="product-body">
           <span class="brand">${E(product.brand)} · ${E(product.type)}</span>
           <h3>${E(product.name)}</h3>
-          <p class="small">${E(reason)} · Est. ${moodPrice.format(product.price)}</p>
+          <p class="small">${E(reason)} · ${lookCost(product) ? "Est. " + moodPrice.format(product.price) : "Already owned"}</p>
+          <button class="text-button" data-compare="${E(product.id)}">Compare alternatives</button>
           <a class="brand-link" href="${E(url)}" target="_blank" rel="noopener noreferrer">View at brand (new tab)</a>
           ${activeMood === "custom" ? `<div class="mood-item-actions">
             <button type="button" class="text-button" data-mood-keep="${E(product.type)}"
@@ -1545,6 +1494,11 @@
       moodStatus.textContent = ranking ? "" : "Using browser matching while Python is unavailable.";
     }
     const text = (prompt + " " + (ranking?.keywords || "")).toLowerCase().replace(/no[ -]makeup/g, "natural");
+    const useOwned = /\b(?:what i (?:already )?(?:own|have)|my own products|owned products|my collection)\b/.test(text);
+    if (useOwned) {
+      if (!ready()) return reply("Sign in and mark products you own under Your shelf → My products to build a look from your collection.");
+      ownedOnly.checked = true;
+    }
     const amount = text.match(/(?:\$\s*|(?:under|below|up to|budget(?: of)?|max)\s*)(\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(?:dollars?|usd|bucks)\b/);
     const budget = amount ? Number(amount[1] || amount[2])
       : customLook && moodBudget.checkValidity() ? moodBudget.valueAsNumber : preferences.budget;
@@ -1565,9 +1519,9 @@
     const soft = finishes.includes("natural");
     const glow = finishes.includes("dewy");
     const previous = customLook?.slots.filter(([, , rules]) => !rules.disabled) || [];
-    const restart = /\b(?:new look|start over|only|just)\b/.test(text);
+    const restart = /\b(?:new look|start over|only|just)\b/.test(text) && !useOwned;
     const base = restart ? [] : previous.map(([type]) => type);
-    if (!wanted.length && !finishes.length && !avoid.length && !bold && !removed.length &&
+    if (!useOwned && !wanted.length && !finishes.length && !avoid.length && !bold && !removed.length &&
         !/\b(?:look|makeup|bridal|wedding|work|school)\b/.test(text) && !amount) {
       return reply("Which products or finish would you like? You can also set a total budget.");
     }
@@ -1575,6 +1529,12 @@
     if (finishes.includes("matte") || finishes.includes("shimmer") || finishes.includes("metallic")) defaults[2] = "Eyeshadow";
     const types = [...new Set([...base, ...wanted])].filter(type => !removed.includes(type));
     if (!types.length && !base.length) types.push(...defaults.filter(type => !removed.includes(type)));
+    if (ownedOnly.checked && !base.length && !wanted.length) {
+      const ownedTypes = [...new Set(routine.filter(item => item.owned && item.rating !== "pass" &&
+        categories.makeup.types.includes(item.kind) && !removed.includes(item.kind)).map(item => item.kind))];
+      const ordered = [...new Set([...types, ...ownedTypes])].filter(type => ownedTypes.includes(type));
+      if (ordered.length) types.splice(0,types.length,...ordered.slice(0,4));
+    }
     if (!types.length || types.length > 4) return reply("Choose one to four product types. Say “only” to replace your current look.");
 
     const slots = types.map(type => {
@@ -1602,7 +1562,9 @@
     moodResults.hidden = false;
     renderMoodLook();
     if (!displayedLook.length) return reply(document.querySelector("#mood-result-summary").textContent);
-    const total = displayedLook.reduce((sum, item) => sum + item.product.price, 0);
+    const total = displayedLook.reduce((sum, item) => sum + lookCost(item.product), 0);
+    const reused = displayedLook.filter(item => !lookCost(item.product)).length;
+    const spending = reused ? (total ? "Use " + reused + " you own and spend about " + moodPrice.format(total) + " on the rest." : "You already own everything in this selection.") : "";
     const names = displayedLook.map(item => item.product.type.toLowerCase());
     const missing = types.filter(type => !names.includes(type.toLowerCase()));
     const note = missing.length ? " I couldn’t fit " + missing.join(", ") + " within these limits." : "";
@@ -1628,13 +1590,25 @@
       const price = count === 1 ? "This product costs" : "These " + count + " products total";
       const colorNote = softGlam && (names.includes("eyeshadow") || names.includes("lip color"))
         ? " Check shade options on the brand page." : shade;
-      reply(sentence[0].toUpperCase() + sentence.slice(1) + ". " + price + " about " + moodPrice.format(total) + "." + note + colorNote);
+      reply(sentence[0].toUpperCase() + sentence.slice(1) + ". " + (spending || price + " about " + moodPrice.format(total) + ".") + note + colorNote);
     } else {
-      reply("I found " + list.format(names) + " for about " + moodPrice.format(total) + "." + note + shade);
+      reply("I found " + list.format(names) + (spending ? ". " + spending : " for about " + moodPrice.format(total) + ".") + note + shade);
     }
   }
 
+  ownedOnly.addEventListener("change", () => {
+    if (ownedOnly.checked && !ready()) {
+      ownedOnly.checked = false;
+      openAccount(() => { ownedOnly.checked = true; moodInput.focus(); });
+      return;
+    }
+    if (customLook && moodBudget.checkValidity()) renderMoodLook();
+    if (ownedOnly.checked && !routine.some(item => item.owned)) moodStatus.textContent = "Mark products you own under Your shelf → My products first.";
+    else moodStatus.textContent = "";
+  });
+
   function resetMoodChat() {
+    ownedOnly.checked = false;
     pendingLook?.abort();
     pendingLook = null;
     moodInput.readOnly = false;
@@ -1732,7 +1706,7 @@
     if (activeMood && moodBudget.checkValidity()) renderMoodLook();
     const products = productsForSelection()
       .filter(product =>
-        product.price <= preferences.budget &&
+        ratingFor(product)?.rating !== "pass" && product.price <= preferences.budget &&
         !personal.hidden.includes(product.id)
       )
       .sort((a, b) =>
@@ -1846,6 +1820,9 @@
   const shelf = document.querySelector("#shelf");
   const collectionControls = shelf.querySelector("#shelf-collections");
   const collectionFilter = shelf.querySelector("#collection-filter");
+  const renameButton = shelf.querySelector("#rename-collection");
+  const renameForm = shelf.querySelector("#rename-form");
+  const renameName = shelf.querySelector("#rename-name");
   let collections = [];
   let collectionMembership = {};
   let activeCollection = "";
@@ -1863,8 +1840,26 @@
     </label>` : "";
   }
 
+  const createCollection = shelf.querySelector("#collection-form");
+  const newCollection = shelf.querySelector("#new-collection");
+  function toggleCreate(open) {
+    createCollection.hidden = !open;
+    newCollection.setAttribute("aria-expanded", String(open));
+    if (open) {
+      closeRename();
+      createCollection.querySelector("input").focus();
+    } else createCollection.reset();
+  }
+  newCollection.onclick = () => toggleCreate(createCollection.hidden);
+  shelf.querySelector("#cancel-create").onclick = () => {
+    toggleCreate(false);
+    newCollection.focus();
+  };
+
   renderShelf = function () {
+    shelf.querySelector("#filter-controls").hidden = !collections.length;
     collectionControls.hidden = !ready();
+    renameButton.hidden = !activeCollection || !renameForm.hidden;
     collectionFilter.innerHTML = collectionOptions("All saved products", activeCollection);
     const products = catalog.filter(product => saved.includes(product.id) &&
       (!activeCollection || collectionMembership[product.id] === activeCollection));
@@ -1872,9 +1867,53 @@
       ? products.map((product, index) => productCard(product, index, true)).join("")
       : `<div class="empty">${activeCollection
         ? "This collection is empty. Choose All saved products to add an item."
-        : "Tap the heart on a product to keep it here."}</div>`;
+        : 'Tap a heart to save a favorite. <a href="#explore">Explore products ↗</a>'}</div>`;
     shelf.querySelector("#clear-shelf").hidden = !saved.length || Boolean(activeCollection);
   };
+
+  function closeRename() {
+    renameForm.hidden = true;
+    renameName.value = "";
+    renameName.setCustomValidity("");
+    renameButton.hidden = !activeCollection;
+  }
+
+  renameButton.addEventListener("click", () => {
+    if (!ready() || !activeCollection) return;
+    toggleCreate(false);
+    renameButton.hidden = true;
+    renameForm.hidden = false;
+    renameName.value = activeCollection;
+    renameName.focus();
+    renameName.select();
+  });
+  renameName.addEventListener("input", () => renameName.setCustomValidity(""));
+  shelf.querySelector("#rename-cancel").addEventListener("click", () => {
+    closeRename();
+    renameButton.focus();
+  });
+
+  renameForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const index = collections.indexOf(activeCollection);
+    if (!ready() || index < 0 || renameForm.hidden) return;
+    const name = renameName.value.trim();
+    const duplicate = collections.some((item, i) => i !== index && item.toLowerCase() === name.toLowerCase());
+    if (!name || duplicate) {
+      renameName.setCustomValidity(duplicate ? "You already have a collection with that name." : "Enter a collection name.");
+      renameName.reportValidity();
+      return;
+    }
+    collections[index] = name;
+    for (const id of Object.keys(collectionMembership)) {
+      if (collectionMembership[id] === activeCollection) collectionMembership[id] = name;
+    }
+    activeCollection = name;
+    closeRename();
+    storePersonal();
+    renderShelf();
+    collectionFilter.focus();
+  });
 
   shelf.querySelector("#collection-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -1889,6 +1928,8 @@
       notify("You can have up to 40 collections.");
       return;
     }
+    closeRename();
+    toggleCreate(false);
     collections.push(name);
     activeCollection = "";
     input.value = "";
@@ -1901,6 +1942,7 @@
     if (!ready()) return;
     const select = event.target;
     if (select === collectionFilter) {
+      closeRename();
       activeCollection = select.value;
       renderShelf();
       return;
@@ -1920,10 +1962,10 @@
   const forget = document.createElement("button");
   forget.type = "button";
   forget.className = "text-button";
-  forget.style.marginLeft = "20px";
+
   forget.textContent = "Reset preferences and notes";
 
-  document.querySelector("#shelf").append(forget);
+  document.querySelector("#reset-options").append(forget);
 
   forget.addEventListener("click", () => {
     if (!confirm(
@@ -1989,13 +2031,26 @@
       });
       if (removing && button.closest("#shelf")) {
         renderShelf();
-        document.querySelector("#close-shelf").focus();
+        document.querySelector("#shelf-title").focus();
       }
       notify(removing ? "Shade removed from your shelf." : "Shade saved to your shelf.");
       return;
     }
 
+    if (button.hasAttribute("data-panel")) {
+      const opening = button.getAttribute("aria-expanded") !== "true";
+      for (const control of button.parentElement.querySelectorAll("[data-panel]")) {
+        const selected = opening && control === button;
+        control.setAttribute("aria-expanded", String(selected));
+        const panel = document.getElementById(control.getAttribute("aria-controls"));
+        panel.hidden = !selected;
+        if (selected) panel.querySelector("textarea")?.focus();
+      }
+      return;
+    }
+
     if (button.dataset.hide) {
+      if (customLook) customLook.scores = null;
       if (!ready()) return;
       const feedback = button.closest(".product-feedback");
       const reason = feedback.querySelector("[data-feedback-reason]").value;
@@ -2014,7 +2069,7 @@
         renderMoodLook();
       }
 
-      if (document.querySelector("#shelf").open) {
+      if (!shelf.hidden) {
         notify(
           "Hidden from discovery. Remove its heart separately " +
           "if you want it off your shelf."
@@ -2045,6 +2100,9 @@
       const input = button.closest(".product-body")
         .querySelector(".product-note");
 
+      const tools = button.closest(".product-body").querySelector(".product-tools");
+      const noteControl = tools.querySelector('[aria-controls$="-notes"]');
+      noteControl.textContent = input.value.trim() ? "My note" : "Add note";
       personal.notes[button.dataset.note] =
         input.value.slice(0, 1000);
 
@@ -2081,7 +2139,7 @@
   #rola-account .photo-consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.7}
   #rola-account .photo-consent input{margin-top:5px;accent-color:var(--accent)}
   #rola-account button:disabled{opacity:.55;cursor:wait}
-  @media(max-width:650px){header nav{gap:15px;flex-wrap:wrap}}
+
   `;
   document.head.append(accountStyle);
   const projectURL='https://phwpvifscntqlvpghgbm.supabase.co';
@@ -2139,6 +2197,7 @@
       fields.kind.value = item.kind;
       fields.rating.value = item.rating;
       fields.reason.value = item.reason;
+      fields.owned.checked = item.owned === true;
     }
     updateTraits();
     if (item) fields.trait.value = item.trait;
@@ -2148,7 +2207,7 @@
 
   function renderRoutine() {
     routineList.innerHTML = routine.map((item, index) => {
-      const details = [ratingLabels[item.rating], item.trait && attributeLabel(item.trait), item.reason];
+      const details = [item.owned && "Owned", ratingLabels[item.rating], item.trait && attributeLabel(item.trait), item.reason];
       return `<article><div>${E(item.name)}
         <p class="small">${E(details.filter(Boolean).join(" · "))}</p></div>
         <button class="text-button" data-rating-index="${index}" aria-label="Edit ${E(item.name)}">Edit</button></article>`;
@@ -2171,7 +2230,14 @@
 
   function commitRoutine() {
     routineDialog.close();
-    if (customLook) customLook.scores = null;
+    if (customLook) {
+      customLook.scores = null;
+      for (const [, , rules] of customLook.slots) {
+        if (rules.keep?.startsWith("owned-")) rules.keep = "";
+        if (rules.blocked?.startsWith("owned-")) rules.blocked = "";
+      }
+    }
+    if (!shelf.hidden) renderShelf();
     renderRoutine();
     queueSave();
     if (!document.querySelector("#results").hidden) renderResults();
@@ -2208,15 +2274,320 @@
     routine[editing < 0 ? routine.length : editing] = {
       name: match ? productName(match) : name,
       kind: match?.type || fields.kind.value,
-      rating: fields.rating.value,
+      rating: fields.rating.value, owned: fields.owned.checked,
       trait: fields.trait.value,
       reason: fields.reason.value.trim()
     };
     commitRoutine();
   });
 
-  function snapshot(){return JSON.parse(JSON.stringify({preferences,saved,routine,notes:personal.notes,hidden:personal.hidden,feedback:personal.feedback,shades:personal.shades,collections,collectionMembership}));}
+  // Product comparison, ownership and account-scoped price watches.
+  const compareDialog = document.querySelector("#compare");
+  const searchBox = document.querySelector("#compare-search");
+  const comparison = document.querySelector("#comparison");
+  const searchResults = document.querySelector("#search-results");
+  const watchItems = document.querySelector("#watch-items");
+  const dropLink = document.querySelector("#drop-link");
+  const byId = new Map(catalog.map(p => [p.id, p]));
+  let watches = {};
+  let linkedCodes = {};
+
+  function ratingFor(p) {
+    return routine.find(item => nameKey(item.name) === nameKey(productName(p)));
+  }
+
+  function sharedFeatures(a, b) {
+    return moodAttributes(a).filter(tag => moodAttributes(b).includes(tag));
+  }
+
+  function ownershipHint(p) {
+    if (ratingFor(p)?.owned) return "Already in your collection";
+    for (const item of routine) {
+      if (!item.owned || item.kind !== p.type || item.rating === "pass") continue;
+      const source = byName.get(nameKey(item.name));
+      const overlap = source ? sharedFeatures(p,source) : moodAttributes(p).filter(tag => tag === item.trait);
+      if (overlap.length) return "Similar to your " + item.name + " · " + attributeLabel(overlap[0]);
+    }
+    return "";
+  }
+
+  function explainProduct(p) {
+    const parts = [];
+    const score = routineScore(p);
+    if (score === 1) parts.push("You rated this Love");
+    if (score === -1) parts.push("You rated this Not for me");
+    if (score === .5) parts.push("Shares features with products you love");
+    if (score === -.5) parts.push("Shares features with products you disliked");
+    if (feedbackPenalty(p)) parts.push("Lower priority based on your feedback");
+    if (p.category === preferences.category && matchesPreference(p)) parts.push(preferenceLabel());
+    if (p.category === preferences.category && matchesDetail(p)) parts.push(p.detail);
+    return parts.join(" · ");
+  }
+
+  function alternatives(p) {
+    return catalog.filter(q => q !== p && q.category === p.category && q.type === p.type &&
+      !personal.hidden.includes(q.id) && ratingFor(q)?.rating !== "pass")
+      .map(q => ({ q, shared: sharedFeatures(p, q),
+        affinity: routineScore(q) - feedbackPenalty(q) + Number(q.category === preferences.category && matchesPreference(q)) }))
+      .sort((a,b) => Number(!!b.shared.length) - Number(!!a.shared.length) ||
+        Number(b.q.price < p.price) - Number(a.q.price < p.price) ||
+        b.affinity - a.affinity || b.shared.length - a.shared.length || a.q.price - b.q.price);
+  }
+
+  function compareColumn(p) {
+    const info = [...new Set(moodAttributes(p).map(attributeLabel))].join(" · ");
+    const link = media[p.id]?.[0] || p.url;
+    return `<article><span class="brand">${E(p.brand)}</span><h3>${E(p.name)}</h3>
+      <strong>${moodPrice.format(p.price)}</strong>
+      <p class="small">${E(info || p.type)}</p>
+      <p class="small">${E(explainProduct(p))}</p>
+      <p class="small owned-hint">${E(ownershipHint(p))}</p>
+      <div class="compare-actions">
+        <a class="text-button" href="${E(link)}" target="_blank" rel="noopener noreferrer">Brand ↗</a>
+        <button class="text-button" data-watch="${E(p.id)}">${Object.hasOwn(watches,p.id) ? "Stop tracking" : "Track price"}</button>
+        <button class="text-button" data-rate="${E(p.id)}">${ratingFor(p) ? "Edit rating" : "Rate product"}</button>
+        ${["Blush","Lip color"].includes(p.type) ? `<button class="text-button" data-try="${p.type === "Blush" ? "center" : "lip"}">Try colors</button>` : ""}
+      </div></article>`;
+  }
+
+  function showComparison(id, other) {
+    const p = byId.get(id);
+    if (!compareDialog.open) compareDialog.showModal();
+    searchBox.value = "";
+    searchResults.replaceChildren();
+    comparison.replaceChildren();
+    if (!p) { searchBox.focus(); return; }
+    const options = alternatives(p);
+    const match = options.find(entry => entry.q.id === other) || options[0];
+    const diff = match ? Math.round((p.price - match.q.price) * 100) / 100 : 0;
+    comparison.innerHTML = `<div class="pair">${compareColumn(p)}${match ? compareColumn(match.q) : ""}</div>`;
+    if (!match) {
+      comparison.insertAdjacentHTML("beforeend", '<p class="small">No other eligible products in this category and type.</p>');
+      return;
+    }
+    const shared = match.shared.map(attributeLabel).join(", ");
+    comparison.insertAdjacentHTML("beforeend", `
+      <p class="small">${shared ? "Both feature " + E(shared) + "." : "Same product type. No shared features confirmed."}
+      ${diff > 0 ? "Save " + moodPrice.format(diff) + " with the alternative." : diff < 0 ? "The alternative costs " + moodPrice.format(-diff) + " more." : "Same estimated price."}</p>
+      <label class="consult-fields">Compare another ${E(p.type.toLowerCase())}
+        <select id="other-product">${options.map(({q}) => `<option value="${E(q.id)}" ${q === match.q ? "selected" : ""}>${E(productName(q))} · ${moodPrice.format(q.price)}</option>`).join("")}</select>
+      </label>`);
+    comparison.querySelector("select").onchange = event => {
+      showComparison(id,event.target.value);
+      comparison.querySelector("select").focus();
+    };
+  }
+
+  searchBox.addEventListener("input", () => {
+    const terms = nameKey(searchBox.value).split(" ");
+    const matches = catalog.filter(p => terms.every(word => nameKey(productName(p) + " " + p.type).includes(word)));
+    searchResults.innerHTML = !searchBox.value.trim() ? "" : matches.slice(0,6).map(p =>
+      `<button class="text-button" data-compare="${E(p.id)}">${E(productName(p))} · ${moodPrice.format(p.price)}</button>`).join("") || "<p>No products found.</p>";
+  });
+
+  function renderWatches() {
+    let drops = 0;
+    watchItems.innerHTML = Object.entries(watches).map(([id,price]) => {
+      const p = byId.get(id);
+      const lower = p.price < price;
+      if (lower) drops++;
+      return `<article><strong>${E(productName(p))}</strong>
+        <p class="small ${lower ? "price-drop" : ""}">${lower ? "Price dropped · " : ""}${moodPrice.format(p.price)} now · ${moodPrice.format(price)} when tracked</p>
+        <div class="compare-actions"><button class="text-button" data-compare="${E(id)}">Compare</button>
+        <button class="text-button" data-watch="${E(id)}">Stop tracking</button></div></article>`;
+    }).join("") || '<p class="small">Choose Track price when comparing products.</p>';
+    dropLink.hidden = !drops;
+    dropLink.textContent = " · " + drops;
+    document.querySelector("#alert-dot").hidden = !drops;
+  }
+
+  function withProfile(callback) {
+    if (ready()) return callback();
+    compareDialog.close();
+    scanDialog.close();
+    openAccount(callback);
+  }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const data = button.dataset;
+    if ("dismiss" in data) button.closest("dialog").close();
+    if ("compare" in data) showComparison(data.compare);
+    if ("try" in data) openPreview(data.try);
+    if (byId.has(data.rate)) withProfile(() => {
+      const p = byId.get(data.rate);
+      const item = ratingFor(p);
+      compareDialog.close();
+      editRating(routine.indexOf(item));
+      if (!item) {
+        fields.product.value = productName(p);
+        fields.owned.checked = false;
+        updateTraits();
+      }
+    });
+    if (byId.has(data.watch)) withProfile(() => {
+      const id = data.watch;
+      if (Object.hasOwn(watches,id)) delete watches[id];
+      else watches[id] = byId.get(id).price;
+      renderWatches();
+      queueSave();
+      if (!compareDialog.open && !shelf.hidden) return;
+      if (!compareDialog.open) showComparison(id);
+      for (const control of comparison.querySelectorAll("[data-watch]")) {
+        if (control.dataset.watch === id) control.textContent = Object.hasOwn(watches,id) ? "Stop tracking" : "Track price";
+      }
+    });
+  });
+
+  const scanDialog = document.querySelector("#scan");
+  const mirror = document.querySelector("#mirror");
+  const scanVideo = scanDialog.querySelector("video");
+  const scanStatus = document.querySelector("#scan-status");
+  const barcode = document.querySelector("#barcode");
+  const linkForm = document.querySelector("#link-code");
+  const linkProduct = document.querySelector("#link-product");
+  const scanStart = document.querySelector("#start-scan");
+  const tryStart = document.querySelector("#start-preview");
+  const tryStatus = document.querySelector("#try-status");
+  const viewport = mirror.querySelector(".shade-viewport");
+  let cameraJob;
+
+  function stopToolsCamera() {
+    cameraJob?.abort();
+    cameraJob = null;
+    scanVideo.srcObject?.getTracks().forEach(track => track.stop());
+    scanVideo.srcObject = null;
+    viewport.hidden = scanVideo.hidden = true;
+    scanStart.textContent = "Scan with camera";
+    tryStart.textContent = "Start camera";
+    tryStatus.textContent = "";
+  }
+
+  for (const dialog of [scanDialog,mirror]) dialog.addEventListener("close", stopToolsCamera);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopToolsCamera(); });
+  window.addEventListener("pagehide", stopToolsCamera);
+
+  function openPreview(area) {
+    document.querySelector("#try-area").value = area;
+    mirror.showModal();
+  }
+
+  tryStart.onclick = async () => {
+    if (cameraJob) return stopToolsCamera();
+    const {signal} = cameraJob = new AbortController();
+    tryStart.textContent = "Stop camera";
+    tryStatus.textContent = "Starting face tracking…";
+    viewport.hidden = false;
+    function fail(message) {
+      if (signal.aborted) return;
+      stopToolsCamera();
+      tryStatus.textContent = message;
+    }
+    try {
+      const {startShadeCamera} = await import("./selfie-shade.js");
+      if (signal.aborted) return;
+      await startShadeCamera({
+        signal, video: viewport.querySelector("video"), overlay: viewport.querySelector("canvas"),
+        getBlushPlacement: () => document.querySelector("#try-area").value,
+        getTint: () => ({color: document.querySelector("#try-color").value, alpha: document.querySelector("#try-strength").valueAsNumber / 100}),
+        onFrame: ({message}) => { if (tryStatus.textContent !== message) tryStatus.textContent = message; },
+        onError: fail
+      });
+    } catch { fail("Preview unavailable. Check camera permission and your connection."); }
+  };
+
+  // UPC-A and zero-padded EAN/GTIN forms share a key. Seeds come from the brand URLs in media.
+  function barcodeKey(value) {
+    const digits = value.replace(/[ -]/g, "");
+    if (!/^(?:\d{8}|\d{12,14})$/.test(digits) || /^0+$/.test(digits)) return "";
+    const sum = [...digits].reverse().reduce((n,d,i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
+    return sum % 10 ? "" : digits.padStart(14,"0");
+  }
+
+  const packageCodes = Object.fromEntries([["302990110227","s2"],["071249671870","m1"],["00011111396494","b1"]]
+    .map(([code,id]) => [barcodeKey(code),id]).filter(([key]) => key));
+
+  function lookupCode() {
+    stopToolsCamera();
+    const code = barcodeKey(barcode.value);
+    linkForm.hidden = true;
+    if (!code) { scanStatus.textContent = "Check the digits and try again."; return; }
+    const id = linkedCodes[code] || packageCodes[code];
+    if (id) {
+      scanDialog.close();
+      showComparison(id);
+      return;
+    }
+    scanStatus.textContent = "No match yet. Choose a product to remember this barcode.";
+    linkForm.hidden = false;
+    linkProduct.focus();
+  }
+
+  document.querySelector("#open-scan").onclick = () => {
+    barcode.value = linkProduct.value = scanStatus.textContent = "";
+    linkForm.hidden = true;
+    scanDialog.showModal();
+  };
+  barcode.oninput = () => { linkForm.hidden = true; scanStatus.textContent = ""; };
+  document.querySelector("#code-form-local").onsubmit = event => { event.preventDefault(); lookupCode(); };
+  linkForm.onsubmit = event => {
+    event.preventDefault();
+    const code = barcodeKey(barcode.value);
+    const p = byName.get(nameKey(linkProduct.value));
+    if (!code || !p) { scanStatus.textContent = "Select an exact product from the list."; return; }
+    withProfile(() => {
+      linkedCodes[code] = p.id;
+      queueSave();
+      scanDialog.close();
+      showComparison(p.id);
+    });
+  };
+
+  scanStart.onclick = async () => {
+    if (cameraJob) { stopToolsCamera(); scanStatus.textContent = ""; return; }
+    const {signal} = cameraJob = new AbortController();
+    scanStart.textContent = "Stop scanning";
+    scanStatus.textContent = "Center the barcode horizontally in the frame.";
+    linkForm.hidden = true;
+    try {
+      let detector;
+      try { if (window.BarcodeDetector) detector = new BarcodeDetector(); }
+      catch { /* Use the local UPC/EAN decoder. */ }
+      const {readBarcode} = await import("./barcode.js");
+      if (signal.aborted) return;
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      if (signal.aborted) { stream.getTracks().forEach(t => t.stop()); return; }
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (!signal.aborted) stopToolsCamera();
+      }, {once:true});
+      scanVideo.hidden = false;
+      scanVideo.srcObject = stream;
+      await scanVideo.play();
+      while (!signal.aborted) {
+        const hits = detector ? await detector.detect(scanVideo).catch(() => []) : [];
+        if (signal.aborted) break;
+        const code = hits.find(hit => barcodeKey(hit.rawValue))?.rawValue || readBarcode(scanVideo);
+        if (code && barcodeKey(code)) { barcode.value = code; lookupCode(); break; }
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+    } catch {
+      if (!signal.aborted) {
+        stopToolsCamera();
+        scanStatus.textContent = "Camera unavailable. Enter the barcode digits below.";
+      }
+    }
+  };
+
+  function snapshot(){return JSON.parse(JSON.stringify({preferences,saved,routine,watches,linkedCodes,notes:personal.notes,hidden:personal.hidden,feedback:personal.feedback,shades:personal.shades,collections,collectionMembership}));}
   function resetState(){
+    watches = {};
+    linkedCodes = {};
+    renderWatches();
+    stopToolsCamera();
+    for (const dialog of [mirror,scanDialog,compareDialog]) dialog.close();
+    comparison.replaceChildren();
+    searchResults.replaceChildren();
     routine = [];
     routineDialog.close();
     routineForm.reset();
@@ -2238,12 +2609,21 @@
     moodResults.querySelector("#mood-result-summary").textContent = "";
     moodResults.querySelector("#mood-result-title").textContent = "";
     document.querySelector('#shelf-products').replaceChildren();
-    if(document.querySelector('#shelf').open)document.querySelector('#shelf').close();
+    toggleCreate(false);
+    closeRename();
     if(document.querySelector('#consult').open)document.querySelector('#consult').close();
   }
   function hydrate(row){
     resetState();personal.name=row.display_name;
     const s=row.settings||{},p=s.preferences||{};
+    for (const p of catalog) {
+      const price = s.watches?.[p.id];
+      if (Number.isFinite(price) && price > 0) watches[p.id] = price;
+    }
+    for (const [code,id] of Object.entries(s.linkedCodes || {})) {
+      if (code && code === barcodeKey(code) && byId.has(id)) linkedCodes[code] = id;
+    }
+    renderWatches();
     if (Array.isArray(s.routine)) {
       routine = s.routine.filter(item => item && Object.hasOwn(ratingLabels, item.rating) &&
         ["name", "kind", "trait", "reason", "rating"].every(key => typeof item[key] === "string"));
@@ -2316,7 +2696,7 @@
       accountDialog.innerHTML=header()+`<h2 id="account-title">Make Rola yours.</h2><p class="section-description">Sign in or join with an email link.</p><form id="email-form"><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" maxlength="254" required value="${E(email)}"><button class="primary" type="submit">${sent?'Send another email':'Continue with email'}</button></form>${sent?'<form id="code-form"><label for="account-code">If your email includes a code, enter it here</label><input id="account-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required><button class="primary" type="submit">Verify and continue</button></form>':''}<p class="small">Use a trusted browser. You’ll stay signed in until you sign out.</p><p class="account-status" id="account-status" role="status"></p>`;
       return;
     }
-    accountDialog.innerHTML=header()+`<h2 id="account-title">${profile?'Account details':'Let’s start with you.'}</h2><p class="small">Signed in as ${E(user.email||'your account')}</p><form id="profile-form"><fieldset><label for="account-name">What should we call you?</label><input id="account-name" maxlength="40" autocomplete="given-name" required value="${E(profile?.display_name||'')}"><img class="account-photo" id="account-photo" alt="Your profile photo" hidden><label for="account-file">Profile photo (optional)</label><input id="account-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG, PNG or WebP, up to 3 MB. Uploaded photos are resized and re-encoded. This is a profile picture, not a skin scan.</p><label class="photo-consent"><input type="checkbox" id="account-photo-consent"><span>If I select a photo, I agree to store it privately in my Rola account. It will not be used for skin analysis or model training.</span></label><button class="primary" type="submit">${profile?'Save profile':'Create my profile'}</button></fieldset></form><div class="account-actions">${profile?'<button class="text-button" type="button" data-edit-preferences>Edit beauty preferences</button><button class="text-button" type="button" data-sync>Retry sync</button>':''}${profile?.avatar_path?'<button class="text-button" type="button" data-remove-photo>Remove photo</button>':''}<button class="text-button" type="button" data-sign-out>Sign out</button></div><p class="account-status" id="account-status" role="status"></p>`;
+    accountDialog.innerHTML=header()+`<h2 id="account-title">${profile?'Account details':'Let’s start with you.'}</h2><p class="small">Signed in as ${E(user.email||'your account')}</p><form id="profile-form"><fieldset><label for="account-name">What should we call you?</label><input id="account-name" maxlength="40" autocomplete="given-name" required value="${E(profile?.display_name||'')}"><img class="account-photo" id="account-photo" alt="Your profile photo" hidden><label for="account-file">Profile photo (optional)</label><input id="account-file" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG, PNG or WebP, up to 3 MB. Uploaded photos are resized and re-encoded. This is a profile picture, not a skin scan.</p><label class="photo-consent"><input type="checkbox" id="account-photo-consent"><span>If I select a photo, I agree to store it privately in my Rola account. It will not be used for skin analysis or model training.</span></label><button class="primary" type="submit">${profile?'Save profile':'Create my profile'}</button></fieldset></form><div class="account-actions">${profile?'<button class="text-button" type="button" data-sync>Retry sync</button>':''}${profile?.avatar_path?'<button class="text-button" type="button" data-remove-photo>Remove photo</button>':''}<button class="text-button" type="button" data-sign-out>Sign out</button></div><p class="account-status" id="account-status" role="status"></p>`;
     report(profile?cloudMessage:'A name is all you need. Your photo is optional.');
     if(profile?.avatar_path)showPrivatePhoto(profile.avatar_path);
   }
@@ -2353,50 +2733,80 @@
   const profilePage = document.querySelector("#profile-page");
   const homeTitle = document.title;
 
-  function syncProfilePage() {
-    const show = location.hash === "#profile" && ready();
-    if (show === !profilePage.hidden) return;
-    homePage.hidden = show;
-    profilePage.hidden = !show;
-    document.title = show ? "Your profile · Rola" : homeTitle;
-    if (show) {
-      document.querySelector("#profile-settings").append(accountDialog);
-      accountDialog.setAttribute("role", "region");
-      renderAccount();
-      if (!accountDialog.open) accountDialog.show();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      profilePage.querySelector("h1").focus({ preventScroll: true });
-    } else {
-      routineDialog.close();
+  const looksPage = document.querySelector("#looks-page");
+  const shelfPanels = new Map([
+    ["#saved", document.querySelector("#saved-panel")],
+    ["#owned", document.querySelector("#owned-panel")],
+    ["#alerts", document.querySelector("#watchlist")]
+  ]);
+  const destinations = [homePage, looksPage, shelf, profilePage];
+
+  function syncPage() {
+    const hash = location.hash;
+    const page = hash === "#looks" || hash === "#moods" ? looksPage
+      : hash === "#profile" && ready() ? profilePage
+      : shelfPanels.has(hash) && ready() ? shelf : homePage;
+    const changed = page.hidden;
+    if (!profilePage.hidden && page !== profilePage) {
       accountDialog.close();
       accountDialog.removeAttribute("role");
       document.body.append(accountDialog);
       clearPreview();
-      if (location.hash === "#explore") document.querySelector("#explore").scrollIntoView();
+    }
+    for (const target of destinations) target.hidden = target !== page;
+    if (page === profilePage && changed) {
+      if (accountDialog.matches(":modal")) accountDialog.close();
+      document.querySelector("#profile-settings").append(accountDialog);
+      accountDialog.setAttribute("role", "region");
+      renderAccount();
+      if (!accountDialog.open) accountDialog.show();
+    }
+    if (page === shelf) {
+      for (const [route,panel] of shelfPanels) panel.hidden = route !== hash;
+      if (hash === "#saved") renderShelf();
+      else closeRename();
+    } else closeRename();
+    if (page !== shelf || hash !== "#saved") toggleCreate(false);
+
+    const current = page === shelf ? "#saved" : page === looksPage ? "#looks" : page === profilePage ? "#profile" : "#explore";
+    for (const item of document.querySelectorAll("header nav > *, .shelf-nav a")) {
+      const selected = item.closest(".shelf-nav") ? item.hash === hash :
+        item === accountButton ? current === "#profile" : item.hash === current;
+      if (selected) item.setAttribute("aria-current","page");
+      else item.removeAttribute("aria-current");
+    }
+    document.title = page === homePage ? homeTitle : page.querySelector("h1").textContent + " · Rola";
+    if (hash === "#explore" && changed) document.querySelector("#explore").scrollIntoView();
+    else if (changed) {
+      window.scrollTo({top:0,behavior:"instant"});
+      (page.querySelector("h1[tabindex]") || document.querySelector("#page-top")).focus({preventScroll:true});
     }
   }
 
-  window.addEventListener("hashchange", syncProfilePage);
+  window.addEventListener("hashchange", syncPage);
   accountButton.addEventListener("click", () => {
     if (!ready()) return openAccount();
-    if (location.hash === "#profile") syncProfilePage();
-    else location.hash = "profile";
+    location.hash = "profile";
   });
+  document.querySelector("#edit-survey").onclick = () => {
+    location.hash = "page-top";
+    syncPage();
+    begin(null,true);
+  };
   document.querySelector("#back-to-top").addEventListener("click", event => {
-    if (profilePage.hidden) return;
     event.preventDefault();
     window.scrollTo({ top: 0 });
   });
-  document.querySelector(".logo").addEventListener("click", event => {
-    if (profilePage.hidden) return;
-    event.preventDefault();
-    location.hash = "page-top";
-  });
-  document.addEventListener('click',e=>{
-    const button=e.target.closest('#open-shelf,[data-save],[data-shade-product],#clear-shelf');
-    if(button&&!ready()){
-      e.preventDefault();e.stopImmediatePropagation();
-      openAccount(()=>{if(button.id==='open-shelf'){renderShelf();document.querySelector('#shelf').showModal();}});
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='#']");
+    if (link && shelfPanels.has(link.hash) && !ready()) {
+      event.preventDefault();
+      openAccount(() => { location.hash = link.hash; });
+    }
+    if (event.target.closest("[data-save],[data-shade-product],#clear-shelf") && !ready()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openAccount();
     }
   },true);
   function busy(value){
@@ -2405,25 +2815,33 @@
   }
   function afterProfile(){
     accountButton.textContent='Your profile';
-    if (!profilePage.hidden) { renderAccount(); return; }
+    if (!profilePage.hidden) { renderAccount(); pendingStart=null; return; }
     accountDialog.close();clearPreview();
-    syncProfilePage();
+    syncPage();
     const start=pendingStart;pendingStart=null;if(start)start();
   }
   async function loadUser(session){
     const id=session?.user?.id||null;
     if(user?.id===id&&loadPromise)return loadPromise;
     if(user?.id===id&&loaded)return;
+    if (user && !session?.user && (shelfPanels.has(location.hash) || location.hash === "#profile")) {
+      history.replaceState(null,"",location.pathname + location.search);
+    }
     const version=++epoch;loaded=false;user=session?.user||null;profile=null;
-    syncProfilePage();
+    syncPage();
     clearTimeout(saveTimer);resetState();accountButton.textContent=user?'Your profile':'Sign in';
-    if(!user){loaded=true;loadPromise=null;if(accountDialog.open)renderAccount();return;}
+    if(!user){
+      loaded=true;loadPromise=null;
+      if(accountDialog.open) renderAccount();
+      else if(shelfPanels.has(location.hash) || location.hash === "#profile") openAccount();
+      return;
+    }
     loadPromise=(async()=>{
       const result=await client.from('rola_profiles').select('id,display_name,settings,avatar_path').eq('id',id).maybeSingle();
       if(version!==epoch)return;
       if(result.error){connectionError='Your profile could not load. Check the Supabase SQL setup and your connection.';throw result.error;}
       connectionError='';profile=result.data;loaded=true;cloudMessage='Saved to your account.';
-      if(profile){hydrate(profile);syncProfilePage();}
+      if(profile){hydrate(profile);syncPage();}
       if(!profile){renderAccount();if(!accountDialog.open)accountDialog.showModal();}
       else if(accountDialog.open){if(pendingStart)afterProfile();else renderAccount();}
     })();
@@ -2451,11 +2869,6 @@
     const b=e.target.closest('button');if(!b||authBusy)return;
     if(b.hasAttribute('data-account-close')){pendingStart=null;accountDialog.close();return;}
     if(b.hasAttribute('data-connect')||b.hasAttribute('data-reload')){await connect();return;}
-    if(b.hasAttribute('data-edit-preferences')){
-      if(!profilePage.hidden){ location.hash='page-top'; syncProfilePage(); }
-      else accountDialog.close();
-      begin(null,true);return;
-    }
     if(b.hasAttribute('data-sync')){busy(true);try{await flushSettings();}catch{}finally{busy(false);}return;}
     if(b.hasAttribute('data-sign-out')){
       busy(true);try{
@@ -2536,6 +2949,7 @@
     }catch(error){report(error.message||'That did not complete. Please try again.',true);}finally{busy(false);}
   });
   resetState();
+  syncPage();
   connect();
 
 })();
