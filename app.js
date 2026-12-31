@@ -1707,14 +1707,9 @@
         ratingFor(product)?.rating !== "pass" && product.price <= preferences.budget &&
         !personal.hidden.includes(product.id)
       )
-      .sort((a, b) =>
-        feedbackPenalty(a) - feedbackPenalty(b) ||
-        Number(matchesPreference(b)) + Number(matchesDetail(b)) -
-        Number(matchesPreference(a)) - Number(matchesDetail(a)) ||
-        skinMatches(b).length - skinMatches(a).length ||
-        routineScore(b) - routineScore(a) ||
-        a.price - b.price
-      );
+      .map(product => ({ product, score: discoveryScore(product) }))
+      .sort((a,b) => b.score - a.score || a.product.price - b.product.price)
+      .map(entry => entry.product);
 
     const results = document.querySelector("#results");
     const wasHidden = results.hidden;
@@ -2301,6 +2296,7 @@
     const parts = [];
     if (unavailable(p)) parts.push("Out of stock at last check");
     const score = routineScore(p);
+    if (saved.includes(p.id)) parts.push("Saved to favorites");
     if (score === 1) parts.push("You rated this Love");
     if (score === -1) parts.push("You rated this Not for me");
     if (score === .5) parts.push("Shares features with products you love");
@@ -2311,11 +2307,23 @@
     return parts.join(" · ");
   }
 
+  function discoveryScore(p) {
+    const relevant = p.category === preferences.category;
+    const specific = relevant ? 5 * Number(matchesPreference(p)) + 4 * Number(matchesDetail(p)) : 0;
+    // A single rich/light attribute can satisfy both skin feel and goal.
+    const skin = p.category === "skincare" ? new Set([
+      skinFeelTags[preferences.skinFeel], skinGoalTags[preferences.skinGoal],
+      preferences.fragranceFree && "fragrance-free"
+    ].filter(tag => tag && productTags(p).includes(tag))).size : 0;
+    return specific + 2 * skin + 2 * routineScore(p) - 2 * feedbackPenalty(p)
+      + (saved.includes(p.id) ? .25 : 0);
+  }
+
   function alternatives(p) {
     return catalog.filter(q => q !== p && !unavailable(q) && q.category === p.category && q.type === p.type &&
       !personal.hidden.includes(q.id) && ratingFor(q)?.rating !== "pass")
       .map(q => ({ q, shared: sharedFeatures(p, q),
-        affinity: routineScore(q) - feedbackPenalty(q) + Number(q.category === preferences.category && matchesPreference(q)) }))
+        affinity: discoveryScore(q) }))
       .sort((a,b) => Number(!!b.shared.length) - Number(!!a.shared.length) ||
         Number(b.q.price < p.price) - Number(a.q.price < p.price) ||
         b.affinity - a.affinity || b.shared.length - a.shared.length || a.q.price - b.q.price);
