@@ -593,7 +593,7 @@
       </div>
       <details>
         <summary>${blush ? "Use the live preview" : "Use camera or upload a selfie"}</summary>
-        <p class="small">${blush ? "Video stays on this device. Rola does not upload or save it. The overlay shows placement using an illustrative color." : "Choose a front-facing selfie in soft daylight, without makeup or a filter. Rola analyzes video and photos on this device. It does not upload or save them. Only a shade range you confirm can save with your survey answers."}</p>
+        <p class="small">${blush ? "Color is illustrative. Video stays on this device and isn’t saved." : "Face the camera in soft daylight without makeup or filters. Photos and video stay on this device and aren’t saved. Only your confirmed shade range can be saved with your answers."}</p>
         ${blush ? `<div class="consult-fields">
           <label for="blush-placement">Placement</label>
           <select id="blush-placement"><option value="center">Apples of the cheeks</option><option value="high">High on the cheekbones</option></select>
@@ -859,7 +859,6 @@
         <h2 id="question-title" tabindex="-1">
           What would you like to explore?
         </h2>
-        <p>Your choice guides the next questions.</p>
         ${radioOptions(
           "category",
           Object.entries(categories).map(([key, item]) =>
@@ -900,9 +899,6 @@
         <h2 id="question-title" tabindex="-1">
           ${E(choices.length > 1 ? question : detailPrompt())}
         </h2>
-        <p>
-          We’ll prioritize matches and explain gaps.
-        </p>
         ${choices.length > 1 ? radioOptions("care", choices, preferences.care) : ""}
         ${details.length ? `
           <div class="consult-fields">
@@ -925,7 +921,6 @@
       const { feel, goal, fragranceFree } = skincareOptions();
       html = `
         <h2 id="question-title" tabindex="-1">What matters in your skincare routine?</h2>
-        <p>Your answers guide the rankings.</p>
         <div class="consult-fields">
           ${feel ? `
             <label for="skin-feel">How your skin feels</label>
@@ -948,7 +943,6 @@
         <h2 id="question-title" tabindex="-1">
           Make yourself comfortable.
         </h2>
-        <p>Set your limit per product.</p>
 
         <div class="budget">
           <output id="budget-value" for="budget">
