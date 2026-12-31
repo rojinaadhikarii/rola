@@ -2497,6 +2497,13 @@
   const packageCodes = Object.fromEntries([["302990110227","s2"],["071249671870","m1"],["00011111396494","b1"]]
     .map(([code,id]) => [barcodeKey(code),id]).filter(([key]) => key));
 
+  if (typeof brandBarcodes !== "undefined") {
+    for (const [code,id] of Object.entries(brandBarcodes)) {
+      const key = barcodeKey(code);
+      if (key && byId.has(id)) packageCodes[key] = id;
+    }
+  }
+
   function lookupCode() {
     stopToolsCamera();
     const code = barcodeKey(barcode.value);

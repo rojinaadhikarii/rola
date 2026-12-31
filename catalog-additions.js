@@ -967,3 +967,12 @@ const unavailableProducts = new Set([
   "fragrance-airy-linens",
   "fragrance-zest-for-life"
 ]);
+const brandBarcodes = {
+  "769915236965": "skincare-retinol-03-emulsion-100751",
+  "769915236958": "skincare-ha-asiaticoside-lip-plumping-treatment-100750",
+  "769915234053": "skincare-glycolic-acid-7-exfoliating-toner-100418",
+  "769915233179": "skincare-multi-peptide-copper-peptides-1-serum-100625",
+  "769915235661": "skincare-caffeine-escin-energizing-face-serum-100743",
+  "769915236460": "skincare-volufiline-92-pal-isoleucine-1pct-plumping-serum-100724",
+  "769915232059": "skincare-glucoside-foaming-face-cleanser-100616"
+};
