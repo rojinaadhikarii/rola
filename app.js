@@ -1208,7 +1208,7 @@
                 : ""
             }
 
-            <p class="photo-credit">Photo from ${E(photoSource)}. Images load from external sites.</p>
+            <p class="photo-credit">Photo loaded from ${E(photoSource)}.</p>
           </div>
           <div class="product-panel product-feedback" id="${key}-feedback" hidden>
             <div class="consult-fields">
@@ -1746,18 +1746,14 @@
 
     const matchingCount = products.filter(matchesPreference).length;
 
-    const resultDescription =
-      preferences.care === "any"
-        ? `Field notes · Exploring ${preferences.type === "Any" ? categories[preferences.category].name.toLowerCase() : preferences.type.toLowerCase()} within your $${preferences.budget} budget.`
-        : `${matchingCount} candidate${
-            matchingCount === 1 ? " has" : "s have"
-          } a catalog description matching your preference. ` +
-          `Field notes · ${preferenceLabel()} was your starting point.`;
-    document.querySelector("#result-description").textContent = resultDescription +
-      (preferences.detail ? ` Additional preference: ${preferences.detail}.` : "") +
-      (products.some(product => skinMatches(product).length)
-        ? " Skincare preferences also guide rankings."
-        : "");
+    const description = document.querySelector("#result-description");
+    description.hidden = !products.length;
+    description.textContent = preferences.care === "any"
+      ? `${products.length} product${products.length === 1 ? "" : "s"} within budget.`
+      : `Preference matches · ${matchingCount} of ${products.length}`;
+    if (products.some(product => skinMatches(product).length)) {
+      description.textContent += " Skincare preferences also guide rankings.";
+    }
 
     const filters = document.querySelector("#summary");
     const optionMap = pairs => Object.fromEntries(pairs);
@@ -1789,17 +1785,14 @@
       products.length
         ? products.map((product, index) => productCard(product, index)).join("")
         : `<div class="empty">
-            No candidates meet these filters right now.
-            Adjust a filter above or restore hidden products to explore more.
+            No matches. Try a different filter.
           </div>`;
 
     const note = document.querySelector("#results > p.small");
 
     if (note) {
       note.textContent =
-        "Estimated US prices, not live quotes. Sizes and formulas vary. " +
-        "Official links are optional references; shop wherever you prefer. " +
-        "No affiliate parameters are added.";
+        "US prices are estimates. Sizes and formulas vary. Rola adds no affiliate tags.";
     }
   };
 
