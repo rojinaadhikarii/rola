@@ -1310,10 +1310,14 @@
         if (!rules && match < 0) return [];
         const preferenceScore = preferences.category === "makeup"
           ? Number(matchesPreference(product)) + Number(matchesDetail(product)) : 0;
+        const directMatch = rules?.prefer?.some(tag => tags.includes(tag));
+        const inferredFinish = mood.skin === "dry" ? "dewy" : mood.skin === "oily" ? "matte" : "";
+        const localScore = preferenceScore + routineScore(product) - feedbackPenalty(product)
+          + (saved.includes(product.id) ? .15 : 0) + (tags.includes(inferredFinish) ? .12 : 0);
         return [{
           product,
           reason: match >= 0 ? descriptions[priorities[match]] : rules?.keep ? "Kept from your look" : "Fits this part of the look",
-          score: (lookCost(product) === 0 ? 8 : 0) + (mood.scores?.[product.id] ?? (preferenceScore + routineScore(product) - feedbackPenalty(product))) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
+          score: (lookCost(product) === 0 ? 8 : 0) + (directMatch ? 5 : 0) + (mood.scores?.[product.id] ?? localScore) + (match >= 0 ? (priorities.length - match) / Math.max(3, priorities.length) : 0)
         }];
       })
     );
@@ -1492,7 +1496,12 @@
       moodSend.disabled = false;
       moodStatus.textContent = ranking ? "" : "Using browser matching while Python is unavailable.";
     }
-    const text = (prompt + " " + (ranking?.keywords || "")).toLowerCase().replace(/no[ -]makeup/g, "natural");
+    const text = (prompt + " " + (ranking?.keywords || "")).toLowerCase()
+      .replace(/no[ -]makeup/g, "natural")
+      .replace(/\b(?:glass skin|luminous|lit from within)\b/g,"dewy")
+      .replace(/\b(?:shine[ -]free|velvet|oil control)\b/g,"matte")
+      .replace(/\b(?:barely there|low key|office|effortless)\b/g,"natural")
+      .replace(/\b(?:no more than|less than|at most|limit of|around)\b/g,"under");
     const useOwned = /\b(?:what i (?:already )?(?:own|have)|my own products|owned products|my collection)\b/.test(text);
     if (useOwned) {
       if (!ready()) return reply("Sign in and mark products you own under Your shelf → My products to build a look from your collection.");
@@ -1513,6 +1522,13 @@
     }
     const [wanted, removed] = findWords(productWords);
     const [finishes, avoid] = findWords(finishWords);
+    if (/\b(?:no|without|avoid) (?:any )?(?:glitter|sparkle|shimmer)\b/.test(text)) avoid.push("metallic");
+    const clauses = text.split(/,|;|\b(?:and|with|plus)\b/);
+    const scoped = clauses.map(clause => ({
+      types: Object.entries(productWords).filter(([,pattern]) => pattern.test(clause)).map(([type]) => type),
+      tags: finishes.filter(tag => finishWords[tag].test(clause))
+    }));
+    const skin = ranking?.skin || (/\bdry skin\b/.test(text) ? "dry" : /\boily skin\b/.test(text) ? "oily" : customLook?.skin || preferences.skinFeel);
     const bold = /\b(?:glam|bold|smokey|smoky|party|evening|dramatic|night)\b/.test(text);
     const softGlam = /\bsoft[ -]glam\b/.test(text);
     const soft = finishes.includes("natural");
@@ -1543,10 +1559,15 @@
         : soft ? ["natural", "sheer", "matte", "length"] : [];
       const exclude = new Set([...(old?.[2].exclude || []), ...avoid]);
       for (const tag of finishes) exclude.delete(tag);
-      const chosen = [...finishes, ...defaults, ...Object.keys(old?.[1] || {})];
+      const direct = scoped.filter(c => c.types.includes(type)).flatMap(c => c.tags);
+      const general = scoped.filter(c => !c.types.length).flatMap(c => c.tags);
+      const chosen = [...direct, ...general, ...defaults, ...Object.keys(old?.[1] || {})];
       const relevant = tag => available.has(tag) && !exclude.has(tag);
       const preferred = Object.fromEntries(chosen.filter(relevant).map(tag => [tag, attributeLabel(tag)]));
       const rules = { require: [], ...old?.[2], exclude: [...exclude].filter(tag => available.has(tag)) };
+      const requested = direct.filter(relevant);
+      rules.prefer = requested.length ? requested : general.length ? general.filter(relevant)
+        : (old?.[2].prefer || []).filter(relevant);
       if (wanted.includes(type)) {
         const current = displayedLook.find(item => item.product.type === type)?.product.id;
         if (/\bkeep\b/.test(text)) rules.keep = current;
@@ -1555,7 +1576,7 @@
       }
       return [type, preferred, rules];
     });
-    customLook = { name: "Your custom look", slots, scores: ranking?.scores, skin: ranking?.skin };
+    customLook = { name: "Your custom look", slots, scores: ranking?.scores, skin };
     activeMood = "custom";
     moodBudget.value = budget;
     moodResults.hidden = false;
@@ -1566,7 +1587,12 @@
     const spending = reused ? (total ? "Use " + reused + " you own and spend about " + moodPrice.format(total) + " on the rest." : "You already own everything in this selection.") : "";
     const names = displayedLook.map(item => item.product.type.toLowerCase());
     const missing = types.filter(type => !names.includes(type.toLowerCase()));
-    const note = missing.length ? " I couldn’t fit " + missing.join(", ") + " within these limits." : "";
+    const partial = displayedLook.filter(({product}) => {
+      const requested = slots.find(([type]) => type === product.type)?.[2].prefer;
+      return requested?.length && !requested.some(tag => moodAttributes(product).includes(tag));
+    }).map(({product}) => product.type.toLowerCase());
+    const note = (missing.length ? " I couldn’t fit " + missing.join(", ") + " within these limits." : "")
+      + (partial.length ? " Closest alternatives for " + partial.join(", ") + " differ from your requested finish." : "");
     const shade = /\b(?:bronze|gold|silver|red|pink|brown|nude|peach|berry)\b/.test(text)
       ? " Check the exact shade on the brand page." : "";
     const steps = {
