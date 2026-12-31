@@ -1858,7 +1858,7 @@
     shelf.querySelector("#shelf-products").innerHTML = products.length
       ? products.map((product, index) => productCard(product, index, true)).join("")
       : `<div class="empty">${activeCollection
-        ? "This collection is empty. Choose All saved products to add an item."
+        ? "Add items from All saved products."
         : 'Tap a heart to save a favorite. <a href="#explore">Explore products ↗</a>'}</div>`;
     shelf.querySelector("#clear-shelf").hidden = !saved.length || Boolean(activeCollection);
   };

@@ -664,7 +664,7 @@ input[type="range"] {
         <label for="mood-chat-input" class="look-prompt">Describe your look</label>
         <label class="ownership"><input id="owned-only" type="checkbox"> Use only products I own</label>
         <div class="mood-composer">
-          <textarea id="mood-chat-input" aria-label="Describe your look" aria-describedby="mood-privacy" maxlength="600" rows="2" required placeholder="Describe your style, products or budget…"></textarea>
+          <textarea id="mood-chat-input" aria-label="Describe your look" aria-describedby="mood-privacy" maxlength="600" rows="2" required placeholder="Style, products, budget…"></textarea>
           <div class="mood-chat-actions">
             <button type="button" class="text-button" id="mood-chat-clear">Clear chat</button>
             <button type="submit" class="primary">Send
@@ -738,14 +738,14 @@ input[type="range"] {
     <div class="routine-head">
       <div>
         <h2>What I already use</h2>
-        <p class="small">Rate products to refine your picks. Mark what you own to use it in Looks.</p>
+        <p class="small">Rate products for better matches. Mark what you own for Looks.</p>
       </div>
       <button type="button" class="secondary" id="routine-add">+ Add product</button>
     </div>
     <div id="routine-list"></div>
     </section>
     <section id="watchlist" hidden><h2>Tracked products</h2>
-      <p class="small">Checked when you open Rola, using updated catalog prices. Retailer prices may differ.</p>
+      <p class="small">Catalog prices refresh when you open Rola. Store prices may differ.</p>
       <div id="watch-items"></div>
       <button class="text-button" data-compare="">Find a product to track ↗</button>
     </section>
@@ -779,12 +779,12 @@ input[type="range"] {
   </label>
   <div id="search-results"></div>
   <div id="comparison"></div>
-  <p class="small">Estimates in USD. Similar features don’t guarantee the same formula, shade or results.</p>
+  <p class="small">USD estimates. Formulas, shades and results may differ.</p>
 </dialog>
 
 <dialog id="scan" aria-labelledby="scan-title">
   <div class="modal-header"><h2 id="scan-title">Find by barcode</h2><button class="close" data-dismiss aria-label="Close">×</button></div>
-  <p class="small">Scan a UPC or EAN on your device. Link unrecognized codes to catalog products for your next visit.</p>
+  <p class="small">Scan a UPC or EAN on this device. Link unknown codes for next time.</p>
   <video playsinline muted hidden aria-label="Barcode preview"></video>
   <button class="secondary" id="start-scan">Scan with camera</button>
   <form class="collection-create" id="code-form-local">
