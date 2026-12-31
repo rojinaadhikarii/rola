@@ -315,7 +315,7 @@
     s2: ["rich"],
     s3: ["rich"],
     s4: ["light"],
-    s5: ["light"],
+    s5: ["light", "hyaluronic", "ceramide"],
     m1: ["natural", "medium"],
     m2: ["matte", "medium"],
     m3: ["volume"],
@@ -1791,28 +1791,12 @@
   // Align selected labels with the linked variants.
   Object.assign(catalog.find(product => product.id === "s5"), {
     name: "Hyaluronic Acid 2% + B5 (with Ceramides) · 30 mL",
-    price: 10
+    price: 9.90
   });
 
   Object.assign(catalog.find(product => product.id === "h3"), {
     name: "Treatment Original · 100 mL",
     price: 50
-  });
-
-  Object.assign(catalog.find(product => product.id === "f1"), {
-    price: 116
-  });
-
-  Object.assign(catalog.find(product => product.id === "f2"), {
-    price: 112
-  });
-
-  Object.assign(catalog.find(product => product.id === "m2"), {
-    price: 12
-  });
-
-  Object.assign(catalog.find(product => product.id === "m3"), {
-    price: 14
   });
 
   /* PRIVACY AND PRODUCT FEEDBACK */
