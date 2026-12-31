@@ -1,5 +1,7 @@
 # Rola
 
+[Open the public pilot](https://rola.rojinaadhikari2025.chatgpt.site/)
+
 Rola helps people explore beauty and skincare products based on their preferences, priorities, and budget.
 
 ## Features
@@ -16,7 +18,15 @@ HTML, CSS, JavaScript, and Supabase.
 
 ## Try the experience
 
-Choose **Find your edit**. Verify your email, create a named profile, and continue to the consultation. The profile photo is optional. Click hearts, save a note, sign out, and sign back in to verify saved account data. A second user should see their own empty profile/shelf, not another user's data. Explicitly test database/storage access with a second real user before opening the pilot.
+Choose **Find my recommendations** or **Looks** as a guest. Sign in to save preferences, ratings and favorites. The hosted site uses browser matching. The optional Python service runs locally.
+
+The public build includes index.html, style.css, app.js, catalog-additions.js, barcode.js and selfie-shade.js. Hosting is separate from GitHub. Supabase email redirects should include https://rola.rojinaadhikari2025.chatgpt.site/ for signed-in flows.
+
+## Catalog review
+
+The December 31, 2026 snapshot includes 243 products. See [catalog-audit.csv](catalog-audit.csv) for the URLs, HTTP results, reported USD offers and availability. A listed price means an offer on the brand page matched the estimate. Sizes, shades, promotions and inventory may vary. Of the 243 entries, 131 matched an offer, 28 were updated, 15 need variant review and 69 lack a verified price. The app excludes 16 unavailable listings from new recommendations while retaining them for owners and saved collections.
+
+Run `node --test test_catalog.mjs test_barcode.mjs` for local consistency checks. These tests do not fetch current prices.
 
 ## Profile photos
 
@@ -32,7 +42,7 @@ Product descriptions and prices remain editorial pilot data, not a clinically va
 
 ## Verification
 
-JavaScript syntax and automated DOM interaction checks passed for account gating, OTP sign-in, profile creation, consultation, shelf synchronization, photo consent, JPEG conversion, user-scoped upload paths, sign-out clearing, and second-account isolation. Tests used a simulated Supabase client and did not send emails or upload actual user photos. Live Supabase SQL, email delivery, redirect behavior, and real two-user row/storage policy checks must be verified after setup. The application has not been deployed by this change.
+JavaScript syntax and automated DOM interaction checks passed for account gating, OTP sign-in, profile creation, consultation, shelf synchronization, photo consent, JPEG conversion, user-scoped upload paths, sign-out clearing, and second-account isolation. Tests used a simulated Supabase client and did not send emails or upload actual user photos. Live Supabase SQL, email delivery, redirect behavior, and real two-user row/storage policy checks must be verified after setup.
 
 ## References
 
