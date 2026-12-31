@@ -2130,9 +2130,7 @@
   accountDialog.id='rola-account';
   accountDialog.setAttribute('aria-labelledby','account-title');
   document.body.append(accountDialog);
-  const accountButton=document.createElement('button');
-  accountButton.type='button';accountButton.className='text-button';accountButton.textContent='Sign in';
-  document.querySelector('header nav').append(accountButton);
+  const accountButton = document.querySelector("#open-profile");
   const accountStyle=document.createElement('style');
   accountStyle.textContent=`
   #rola-account{width:min(580px,calc(100% - 24px))}
@@ -2844,7 +2842,6 @@
     const field=accountDialog.querySelector('fieldset');if(field)field.disabled=value;
   }
   function afterProfile(){
-    accountButton.textContent='Your profile';
     if (!profilePage.hidden) { renderAccount(); pendingStart=null; return; }
     accountDialog.close();clearPreview();
     syncPage();
@@ -2859,7 +2856,7 @@
     }
     const version=++epoch;loaded=false;user=session?.user||null;profile=null;
     syncPage();
-    clearTimeout(saveTimer);resetState();accountButton.textContent=user?'Your profile':'Sign in';
+    clearTimeout(saveTimer);resetState();
     if(!user){
       loaded=true;loadPromise=null;
       if(accountDialog.open) renderAccount();
