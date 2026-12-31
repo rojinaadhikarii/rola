@@ -1,0 +1,244 @@
+id,date,requested_url,http,listing,usd_offers,stock,price_check
+s1,2026-12-31,https://www.cerave.com/skincare/cleansers/hydrating-facial-cleanser,200,Hydrating Facial Cleanser,,unknown,unverified
+s2,2026-12-31,https://www.cetaphil.com/products/product-categories/all-cleansers/cetaphil-gentle-skin-cleanser/302990110227.html,200,Cetaphil Gentle Skin Cleanser,,in stock,unverified
+s3,2026-12-31,https://www.cerave.com/skincare/moisturizers/moisturizing-cream,200,Moisturizing Cream,,unknown,unverified
+s4,2026-12-31,https://www.vanicream.com/product/vanicream-daily-facial-moisturizer,200,,,unknown,unverified
+s5,2026-12-31,https://theordinary.com/en-us/hyaluronic-acid-2-b5-serum-with-ceramides-100637.html,200,Hyaluronic Acid 2% + B5 (with Ceramides),9.9,in stock,updated
+m1,2026-12-31,https://www.lorealparisusa.com/makeup/face/foundation-makeup/true-match-super-blendable-makeup,200,True Match Super-Blendable Skincare Infused Foundation for Buildable Medium Coverage,13.99,in stock,updated
+m2,2026-12-31,https://www.maybelline.com/face-makeup/foundation-makeup/fit-me-matte-poreless-foundation,200,Fit Me® Matte + Poreless,11.99,in stock,updated
+m3,2026-12-31,https://www.maybelline.com/eye-makeup/mascara/lash-sensational-washable-mascara,200,Lash Sensational® Washable Mascara,13.99,in stock,updated
+m4,2026-12-31,https://www.clinique.com/products/almost-lipstick-in-black-honey-pink-honey-and-nude-honey?shade=Black+Honey,200,,,unknown,unverified
+b1,2026-12-31,https://www.dove.com/us/en/p/sensitive-body-wash.html/00011111396494-dove-new-theme-two,403,,,unknown,unverified
+b2,2026-12-31,https://www.cerave.com/skincare/moisturizers/daily-moisturizing-lotion,200,,,unknown,unverified
+b3,2026-12-31,https://www.eucerinus.com/products/advanced-repair/eucerin-smoothing-repair-dry-skin-lotion,200,,,unknown,unverified
+h1,2026-12-31,https://www.vanicream.com/product/free-and-clear-shampoo,200,,,unknown,unverified
+h2,2026-12-31,https://www.vanicream.com/product/free-and-clear-conditioner,200,,,unknown,unverified
+h3,2026-12-31,https://www.moroccanoil.com/products/moroccanoil-treatment-original,429,,,unknown,unverified
+f1,2026-12-31,https://www.dolcegabbana.com/en-us/beauty/perfumes-for-her/light-blue/new-lb-edt-50ml---158057971188185.html,200,NEW LB EDT 50ML,120.0,in stock,updated
+f2,2026-12-31,https://www.marcjacobs.com/us-en/daisy-eau-de-toilette-50-ml/31655513027-000.html,403,,,unknown,unverified
+f3,2026-12-31,https://store.billieeilish.com/products/eilish-eau-de-parfum,429,,,unknown,unverified
+skincare-holy-hydration-daily-cleanser,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-daily-cleanser?Size=Regular+3.7+oz+%2F+110+mL,200,Holy Hydration! Daily Cleanser,7.0,in stock,price listed
+skincare-holy-hydration-makeup-melting-cleansing-balm,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-makeup-melting-cleansing-balm,200,Holy Hydration! Makeup Melting Cleansing Balm,12.0,in stock,price listed
+skincare-pure-skin-cleanser,2026-12-31,https://www.elfcosmetics.com/products/pure-skin-cleanser,200,Pure Skin Cleanser,10.0,out of stock,price listed
+skincare-holy-hydration-face-cream,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-face-cream,200,Holy Hydration! Face Cream,13.0,in stock,price listed
+skincare-holy-hydration-daily-hydration-moisturizer,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-daily-hydration-moisturizer,200,Holy Hydration! Daily Hydration Moisturizer,9.0,in stock,price listed
+skincare-holy-hydration-barrier-goals-cream,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-barrier-goals-cream,200,Holy Hydration! Barrier Goals Cream,13.0,in stock,price listed
+skincare-holy-hydration-face-cream-fragrance-free,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-face-cream-fragrance-free,200,Holy Hydration! Face Cream Fragrance Free,13.0,in stock,price listed
+skincare-holy-hydration-gel-yeah-moisturizer,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-gel-yeah-moisturizer,200,Holy Hydration! Gel-Yeah Moisturizer,13.0,in stock,price listed
+skincare-suntouchable-whoa-glow-spf-30,2026-12-31,https://www.elfcosmetics.com/products/suntouchable-whoa-glow-spf-30,200,Suntouchable Whoa Glow SPF 30,15.0,in stock,price listed
+skincare-suntouchable-invisible-sunscreen-spf-35,2026-12-31,https://www.elfcosmetics.com/products/suntouchable-invisible-sunscreen-spf-35,200,Suntouchable Invisible Sunscreen SPF 35,15.0,in stock,price listed
+skincare-holy-hydration-face-cream-spf-30,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-face-cream-spf-30,200,Holy Hydration! Face Cream - SPF 30,13.0,in stock,price listed
+skincare-suntouchable-invisi-stick-spf-50,2026-12-31,https://www.elfcosmetics.com/products/suntouchable-invisi-stick-spf-50,200,Suntouchable Invisi-Stick SPF 50,15.0,in stock,price listed
+skincare-holy-hydration-eye-cream,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-eye-cream,200,Holy Hydration! Eye Cream,11.0,in stock,price listed
+skincare-bright-brew-tiful-eye-cream,2026-12-31,https://www.elfcosmetics.com/products/bright-brew-tiful-eye-cream,200,Bright + Brew-tiful Eye Cream,13.0,in stock,price listed
+skincare-holy-hydration-thirst-burst-drops,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-thirst-burst-drops?Size=Regular+1+oz+%2F+30+ml,200,"Thirst Burst Drops, Gel Serum",29.0,in stock,review variant
+skincare-bright-icon-vitamin-c-e-ferulic-serum,2026-12-31,https://www.elfcosmetics.com/products/bright-icon-vitamin-c-e-ferulic-serum,200,Bright Icon Vitamin C + E + Ferulic Serum,17.0,in stock,price listed
+skincare-youth-boosting-blue-ty-sleep-night-oil,2026-12-31,https://www.elfcosmetics.com/products/youth-boosting-blue-ty-sleep-night-oil,200,Youth Boosting Blue-ty Sleep Night Oil,19.0,in stock,price listed
+skincare-thirst-burst-pore-fecting-toner,2026-12-31,https://www.elfcosmetics.com/products/thirst-burst-pore-fecting-toner?Size=Regular+4.7+oz+%2F+140+ml,200,Thirst Burst Pore-fecting Toner,12.0,in stock,price listed
+skincare-holy-hydration-triple-bounce-serum,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-triple-bounce-serum,200,Holy Hydration! Triple Bounce Serum,12.0,in stock,price listed
+makeup-sheer-for-it-bronzer-tint-4,2026-12-31,https://www.elfcosmetics.com/products/sheer-for-it-bronzer-tint-4,200,Sheer For It Bronzer Tint,6.0,in stock,price listed
+makeup-camo-color-corrector,2026-12-31,https://www.elfcosmetics.com/products/camo-color-corrector,200,Camo Color Corrector,5.0,in stock,price listed
+makeup-camo-slide-hydrating-blush-serum,2026-12-31,https://www.elfcosmetics.com/products/camo-slide-hydrating-blush-serum?Color=Pinky+Promise+-+Pink,200,Camo Liquid Blush,8.0,in stock,updated
+makeup-halo-glow-liquid-filter,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-liquid-filter,200,Halo Glow Liquid Filter,15.0,in stock,price listed
+makeup-soft-glam-satin-foundation,2026-12-31,https://www.elfcosmetics.com/products/soft-glam-satin-foundation,200,Soft Glam Satin Foundation,8.0,in stock,price listed
+makeup-halo-glow-silky-powder-highlighter,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-silky-powder-highlighter,200,Halo Glow Silky Powder Highlighter,9.0,in stock,price listed
+makeup-camo-liquid-blush,2026-12-31,https://www.elfcosmetics.com/products/camo-liquid-blush,200,Camo Liquid Blush,8.0,in stock,price listed
+makeup-peel-of-approval-lip-liner-stain,2026-12-31,https://www.elfcosmetics.com/products/peel-of-approval-lip-liner-stain,200,Peel of Approval Lip Liner Stain,6.0,in stock,price listed
+makeup-glow-reviver-melting-lip-balm,2026-12-31,https://www.elfcosmetics.com/products/glow-reviver-melting-lip-balm,200,Glow Reviver Melting Lip Balm,9.0,in stock,price listed
+makeup-pout-clout-lip-plumping-pen,2026-12-31,https://www.elfcosmetics.com/products/pout-clout-lip-plumping-pen,200,Pout Clout Lip Plumping Pen,9.0,in stock,price listed
+makeup-glow-reviver-lip-oil,2026-12-31,https://www.elfcosmetics.com/products/glow-reviver-lip-oil,200,Glow Reviver Lip Oil,9.0,in stock,price listed
+makeup-perfect-10-eyeshadow-palette,2026-12-31,https://www.elfcosmetics.com/products/perfect-10-eyeshadow-palette,200,Perfect 10 Eyeshadow Palette,11.0,in stock,price listed
+makeup-bite-size-eyeshadow,2026-12-31,https://www.elfcosmetics.com/products/bite-size-eyeshadow?Color=I+Love+You+a+Latte,200,Bite-Size Eyeshadow,4.0,in stock,price listed
+makeup-smoky-kohl-eyeliner,2026-12-31,https://www.elfcosmetics.com/products/smoky-kohl-eyeliner,200,Smoky Kohl Eyeliner,4.0,in stock,price listed
+makeup-no-budge-retractable-eyeliner,2026-12-31,https://www.elfcosmetics.com/products/no-budge-retractable-eyeliner,200,No Budge Retractable Eyeliner,6.0,in stock,price listed
+makeup-liquid-velvet-eyeshadow,2026-12-31,https://www.elfcosmetics.com/products/liquid-velvet-eyeshadow,200,Liquid Velvet Eyeshadow,8.0,in stock,price listed
+makeup-fine-as-fleck-glitter-eyeshadow,2026-12-31,https://www.elfcosmetics.com/products/fine-as-fleck-glitter-eyeshadow,200,Fine as Fleck Glitter Eyeshadow,7.0,in stock,price listed
+makeup-lash-xtndr-mascara,2026-12-31,https://www.elfcosmetics.com/products/lash-xtndr-mascara,200,Lash XTNDR Mascara,8.0,in stock,price listed
+makeup-no-budge-shadow-stick,2026-12-31,https://www.elfcosmetics.com/products/no-budge-shadow-stick?Color=Perfect+Pearl,200,No Budge Shadow Stick,6.0,in stock,price listed
+body-the-glow-getter-multi-oil-body-scrub,2026-12-31,https://naturium.com/products/the-glow-getter-multi-oil-body-scrub,429,,,unknown,unverified
+body-the-glow-getter-multi-oil-hydrating-body-wash,2026-12-31,https://naturium.com/products/the-glow-getter-multi-oil-hydrating-body-wash,not checked,,,unknown,unverified
+body-the-glow-getter-multi-oil-body-butter,2026-12-31,https://naturium.com/products/the-glow-getter-multi-oil-body-butter,not checked,,,unknown,unverified
+body-the-brightener-vitamin-c-brightening-body-wash,2026-12-31,https://naturium.com/products/the-brightener-vitamin-c-brightening-body-wash,not checked,,,unknown,unverified
+body-urea-5-body-serum,2026-12-31,https://naturium.com/products/urea-5-body-serum,not checked,,,unknown,unverified
+body-the-smoother-glycolic-acid-exfoliating-body-wash,2026-12-31,https://naturium.com/products/the-smoother-glycolic-acid-exfoliating-body-wash,not checked,,,unknown,unverified
+body-the-calmer-ceramide-body-wash,2026-12-31,https://naturium.com/products/the-calmer-ceramide-body-wash,not checked,,,unknown,unverified
+body-the-booster-hyaluronic-acid-body-wash,2026-12-31,https://naturium.com/products/the-booster-hyaluronic-acid-body-wash,not checked,,,unknown,unverified
+body-the-glow-getter-body-oil,2026-12-31,https://naturium.com/products/the-glow-getter-body-oil,not checked,,,unknown,unverified
+body-bio-lipid-restoring-body-lotion,2026-12-31,https://naturium.com/products/bio-lipid-restoring-body-lotion,not checked,,,unknown,unverified
+body-salicylic-acid-body-spray-2,2026-12-31,https://naturium.com/products/salicylic-acid-body-spray-2,not checked,,,unknown,unverified
+body-the-smoother-glycolic-acid-body-lotion,2026-12-31,https://naturium.com/products/the-smoother-glycolic-acid-body-lotion,not checked,,,unknown,unverified
+body-skin-renewing-retinol-body-lotion,2026-12-31,https://naturium.com/products/skin-renewing-retinol-body-lotion,not checked,,,unknown,unverified
+body-kp-body-scrub-mask,2026-12-31,https://naturium.com/products/kp-body-scrub-mask,not checked,,,unknown,unverified
+body-halo-glow-goddess-body-balm,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-goddess-body-balm,200,Halo Glow Goddess Body Balm,14.0,in stock,price listed
+body-halo-glow-soft-beam-body-cream-1,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-soft-beam-body-cream-1,200,Halo Glow Soft Beam Body Cream,12.0,in stock,price listed
+hair-dont-despair-repair-deep-conditioning-mask,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-deep-conditioning-mask,200,"Don’t Despair, Repair!™ Deep Conditioning Mask",39.0,in stock,price listed
+hair-scalp-revival-charcoal-coconut-oil-micro-exfoliating-shampoo,2026-12-31,https://www.briogeohair.com/products/scalp-revival-charcoal-coconut-oil-micro-exfoliating-shampoo,200,Scalp Revival™ Charcoal + Coconut Oil Micro-Exfoliating Shampoo | Scalp Scrub,42.0,in stock,price listed
+hair-style-treat-yuzu-plum-oil-hair-styling-sleek-stick,2026-12-31,https://www.briogeohair.com/products/style-treat-yuzu-plum-oil-hair-styling-sleek-stick,200,Style + Treat™ Yuzu + Plum Oil Hair Styling Sleek Stick,23.0,in stock,price listed
+hair-scalp-revival-rosemary-pre-wash-oil-for-hair-and-scalp,2026-12-31,https://www.briogeohair.com/products/scalp-revival-rosemary-pre-wash-oil-for-hair-and-scalp,200,Scalp Revival™ Rosemary Pre-Wash Oil for Hair and Scalp,32.0,in stock,price listed
+hair-style-treat-yuzu-plum-oil-air-dry-hair-styling-cream,2026-12-31,https://www.briogeohair.com/products/style-treat-yuzu-plum-oil-air-dry-hair-styling-cream,200,Style + Treat™ Yuzu + Plum Oil Air Dry Hair Styling Cream,26.0,in stock,price listed
+hair-style-treat-yuzu-plum-oil-hair-styling-texture-foam,2026-12-31,https://www.briogeohair.com/products/style-treat-yuzu-plum-oil-hair-styling-texture-foam,200,Style + Treat™ Yuzu + Plum Oil Hair Styling Texture Foam,26.0,out of stock,price listed
+hair-style-treat-yuzu-plum-hair-styling-sculpting-creme,2026-12-31,https://www.briogeohair.com/products/style-treat-yuzu-plum-hair-styling-sculpting-creme,200,Style + Treat™ Yuzu + Plum Hair Styling Sculpting Créme,26.0,in stock,price listed
+hair-dont-despair-repair-super-moisture-shampoo-8-oz,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-super-moisture-shampoo-8-oz,200,"Don’t Despair, Repair!™ Super Moisture Shampoo 8 oz",24.0,out of stock,price listed
+hair-dont-despair-repair-super-moisture-conditioner-8-oz,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-super-moisture-conditioner-8-oz,200,"Don't Despair, Repair! Super Moisture Conditioner 8 oz",24.0,in stock,price listed
+fragrance-floral-marshmallow,2026-12-31,https://dossier.co/products/floral-marshmallow,200,Floral Marshmallow,35.1;44.1;53.1,in stock,review variant
+fragrance-fruity-almond,2026-12-31,https://dossier.co/products/fruity-almond,200,Fruity Almond,26.1;44.1,in stock,review variant
+fragrance-floral-lavender,2026-12-31,https://dossier.co/products/floral-lavender,200,Floral Lavender,26.1;44.1,in stock,review variant
+fragrance-gourmand-white-flowers,2026-12-31,https://dossier.co/products/gourmand-white-flowers,200,Gourmand White Flowers,26.1;44.1,in stock,review variant
+fragrance-citrus-green-apple,2026-12-31,https://dossier.co/products/citrus-green-apple,200,Citrus Green Apple,28.8,in stock,updated
+fragrance-musky-musk,2026-12-31,https://dossier.co/products/musky-musk,200,Musky Musk,28.8;44.1;57.6;88.2,in stock,review variant
+fragrance-musky-oakmoss,2026-12-31,https://dossier.co/products/musky-oakmoss,200,Musky Oakmoss,44.1,in stock,updated
+fragrance-citrus-ginger,2026-12-31,https://dossier.co/products/citrus-ginger,200,Citrus Ginger,9.0;26.1,in stock,review variant
+fragrance-fruity-brown-sugar,2026-12-31,https://dossier.co/products/fruity-brown-sugar,200,Fruity Brown Sugar,26.1;44.1;52.2;78.3,in stock,review variant
+fragrance-woody-oakmoss,2026-12-31,https://dossier.co/products/woody-oakmoss,200,Woody Oakmoss,28.8;44.1,out of stock,review variant
+fragrance-woody-ginger,2026-12-31,https://dossier.co/products/woody-ginger,200,Woody Ginger,28.8,out of stock,review variant
+fragrance-musky-violet,2026-12-31,https://dossier.co/products/musky-violet,200,Musky Violet,44.1,in stock,updated
+fragrance-fruity-jasmine,2026-12-31,https://dossier.co/products/fruity-jasmine,200,Fruity Jasmine,26.1,in stock,updated
+fragrance-ambery-cedarwood,2026-12-31,https://dossier.co/products/ambery-cedarwood,200,Ambery Cedarwood,28.8,in stock,updated
+fragrance-ambery-cherry,2026-12-31,https://dossier.co/products/ambery-cherry,200,Ambery Cherry,44.1;71.1,in stock,review variant
+skincare-dew-glow-moisturizer-mineral-spf-50,2026-12-31,https://naturium.com/products/dew-glow-moisturizer-mineral-spf-50,not checked,,,unknown,unverified
+skincare-dew-glow-moisturizer-spf-50-original,2026-12-31,https://naturium.com/products/dew-glow-moisturizer-spf-50-original,not checked,,,unknown,unverified
+skincare-barrier-bounce-bi-phase-mist,2026-12-31,https://naturium.com/products/barrier-bounce-bi-phase-mist,not checked,,,unknown,unverified
+skincare-niacinamide-serum-12-plus-zinc-2,2026-12-31,https://naturium.com/products/niacinamide-serum-12-plus-zinc-2,not checked,,,unknown,unverified
+skincare-vitamin-c-complex-serum,2026-12-31,https://naturium.com/products/vitamin-c-complex-serum,not checked,,,unknown,unverified
+skincare-niacinamide-cleansing-gelee-3,2026-12-31,https://naturium.com/products/niacinamide-cleansing-gelee-3,not checked,,,unknown,unverified
+skincare-multi-peptide-advanced-serum,2026-12-31,https://naturium.com/products/multi-peptide-advanced-serum,not checked,,,unknown,unverified
+skincare-multi-peptide-moisturizer,2026-12-31,https://naturium.com/products/multi-peptide-moisturizer,not checked,,,unknown,unverified
+skincare-vitamin-c-super-serum-plus,2026-12-31,https://naturium.com/products/vitamin-c-super-serum-plus,not checked,,,unknown,unverified
+skincare-bha-liquid-exfoliant-2,2026-12-31,https://naturium.com/products/bha-liquid-exfoliant-2,not checked,,,unknown,unverified
+skincare-purple-ginseng-cleansing-balm,2026-12-31,https://naturium.com/products/purple-ginseng-cleansing-balm,not checked,,,unknown,unverified
+skincare-multi-peptide-eye-cream,2026-12-31,https://naturium.com/products/multi-peptide-eye-cream,not checked,,,unknown,unverified
+skincare-retinol-complex-serum,2026-12-31,https://naturium.com/products/retinol-complex-serum,not checked,,,unknown,unverified
+skincare-quadruple-hyaluronic-acid-serum-5,2026-12-31,https://naturium.com/products/quadruple-hyaluronic-acid-serum-5,not checked,,,unknown,unverified
+skincare-plant-ceramide-rich-moisture-cream,2026-12-31,https://naturium.com/products/plant-ceramide-rich-moisture-cream,not checked,,,unknown,unverified
+skincare-intense-overnight-sleeping-cream,2026-12-31,https://naturium.com/products/intense-overnight-sleeping-cream,not checked,,,unknown,unverified
+skincare-fermented-rice-enzyme-cleanser,2026-12-31,https://naturium.com/products/fermented-rice-enzyme-cleanser,not checked,,,unknown,unverified
+skincare-retinaldehyde-cream-serum-0-05,2026-12-31,https://naturium.com/products/retinaldehyde-cream-serum-0-05,not checked,,,unknown,unverified
+skincare-vitamin-bright-illuminating-eye-cream,2026-12-31,https://naturium.com/products/vitamin-bright-illuminating-eye-cream,not checked,,,unknown,unverified
+skincare-niacinamide-gel-cream-5,2026-12-31,https://naturium.com/products/niacinamide-gel-cream-5,not checked,,,unknown,unverified
+skincare-fermented-camellia-creamy-cleansing-oil,2026-12-31,https://naturium.com/products/fermented-camellia-creamy-cleansing-oil,not checked,,,unknown,unverified
+skincare-holy-hydration-keep-your-balance-toner,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-keep-your-balance-toner,200,Holy Hydration! Keep Your Balance Toner,9.0,in stock,price listed
+skincare-holy-hydration-sleeping-mask,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-sleeping-mask,200,Holy Hydration! Sleeping Mask,11.0,in stock,price listed
+skincare-holy-hydration-hydrating-coconut-mist-coconut,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-hydrating-coconut-mist-coconut,200,Holy Hydration! Hydrating Coconut Mist - Coconut,9.0,in stock,price listed
+skincare-holy-hydration-hydrating-serum,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-hydrating-serum,200,Holy Hydration! Hydrating Serum,13.0,out of stock,price listed
+skincare-holy-hydration-hydro-gel-moisturizer,2026-12-31,https://www.elfcosmetics.com/products/holy-hydration-hydro-gel-moisturizer,200,Holy Hydration! Hydro-Gel Moisturizer,13.0,in stock,price listed
+skincare-pure-skin-moisturizer,2026-12-31,https://www.elfcosmetics.com/products/pure-skin-moisturizer,200,Pure Skin Moisturizer,13.0,out of stock,price listed
+makeup-soft-glam-cream-blush,2026-12-31,https://www.elfcosmetics.com/products/soft-glam-cream-blush,200,Soft Glam Cream Blush Stick,7.0,in stock,price listed
+makeup-soft-glam-cream-bronzer,2026-12-31,https://www.elfcosmetics.com/products/soft-glam-cream-bronzer,200,Soft Glam Cream Bronzer Stick,7.0,in stock,price listed
+makeup-halo-glow-skin-tint-spf-50,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-skin-tint-spf-50?Color=4+Light+Neutral,200,Halo Glow Skin Tint SPF 50,14.0,in stock,price listed
+makeup-halo-glow-highlight-beauty-wand,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-highlight-beauty-wand,200,Halo Glow Highlight Beauty Wand,10.0,in stock,price listed
+makeup-halo-glow-setting-powder,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-setting-powder,200,Halo Glow Setting Powder,8.0,in stock,price listed
+makeup-halo-glow-powder-filter,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-powder-filter,200,Halo Glow Powder Filter,14.0,in stock,price listed
+makeup-putty-blush,2026-12-31,https://www.elfcosmetics.com/products/putty-blush,200,Putty Blush,8.0,in stock,price listed
+makeup-halo-glow-blush-beauty-wand,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-blush-beauty-wand,200,Halo Glow Blush Beauty Wand,10.0,in stock,price listed
+makeup-powder-blush-palette,2026-12-31,https://www.elfcosmetics.com/products/powder-blush-palette,200,Powder Blush Palette,9.0,in stock,price listed
+makeup-wow-brow-gel,2026-12-31,https://www.elfcosmetics.com/products/wow-brow-gel,200,Wow Brow Gel,6.0,in stock,price listed
+makeup-liquid-metallic-eyeshadow,2026-12-31,https://www.elfcosmetics.com/products/liquid-metallic-eyeshadow,200,Liquid Metallic Eyeshadow,7.0,in stock,price listed
+makeup-h2o-proof-inkwell-eyeliner,2026-12-31,https://www.elfcosmetics.com/products/h2o-proof-inkwell-eyeliner?Color=Film+Noir+-+Black,200,H2O Proof Inkwell Eyeliner,8.0,in stock,price listed
+makeup-incredi-curl-mascara,2026-12-31,https://www.elfcosmetics.com/products/incredi-curl-mascara,200,Incredi-curl Mascara,9.0,in stock,price listed
+makeup-instant-lift-waterproof-brow-pencil,2026-12-31,https://www.elfcosmetics.com/products/instant-lift-waterproof-brow-pencil,200,Instant Lift Waterproof Brow Pencil,5.0,in stock,price listed
+makeup-micro-fine-brow-pencil,2026-12-31,https://www.elfcosmetics.com/products/micro-fine-brow-pencil,200,Micro-Fine Brow Pencil,8.0,in stock,price listed
+makeup-big-mood-mascara,2026-12-31,https://www.elfcosmetics.com/products/big-mood-mascara,200,Big Mood Mascara,9.0,in stock,price listed
+makeup-h2o-proof-eyeliner-pen,2026-12-31,https://www.elfcosmetics.com/products/h2o-proof-eyeliner-pen,200,H2O Proof Eyeliner Pen,8.0,in stock,price listed
+makeup-cream-glide-lip-liner,2026-12-31,https://www.elfcosmetics.com/products/cream-glide-lip-liner,200,Cream Glide Lip Liner,2.0,in stock,price listed
+makeup-main-stain-lip-marker,2026-12-31,https://www.elfcosmetics.com/products/main-stain-lip-marker,200,Main Stain Lip Marker,5.0,in stock,price listed
+makeup-glow-reviver-lip-oil-glimmer,2026-12-31,https://www.elfcosmetics.com/products/glow-reviver-lip-oil-glimmer,200,Glow Reviver Lip Oil Glimmer,9.0,in stock,price listed
+makeup-glossy-lip-stain,2026-12-31,https://www.elfcosmetics.com/products/glossy-lip-stain,200,Glossy Lip Stain,7.0,in stock,price listed
+makeup-o-face-satin-lipstick,2026-12-31,https://www.elfcosmetics.com/products/o-face-satin-lipstick,200,O FACE Satin Lipstick,10.0,in stock,price listed
+makeup-lip-lacquer,2026-12-31,https://www.elfcosmetics.com/products/lip-lacquer,200,Lip Lacquer,4.0,in stock,price listed
+makeup-hydrating-camo-concealer,2026-12-31,https://www.elfcosmetics.com/products/hydrating-camo-concealer,200,Hydrating Camo Concealer,8.0,in stock,price listed
+makeup-soft-glam-satin-concealer,2026-12-31,https://www.elfcosmetics.com/products/soft-glam-satin-concealer,200,Soft Glam Satin Concealer,5.0,in stock,price listed
+makeup-16hr-camo-concealer,2026-12-31,https://www.elfcosmetics.com/products/16hr-camo-concealer,200,16HR Camo Concealer,8.0,in stock,price listed
+makeup-putty-color-correcting-eye-brightener,2026-12-31,https://www.elfcosmetics.com/products/putty-color-correcting-eye-brightener,200,Putty Color-Correcting Eye Brightener,7.0,in stock,price listed
+makeup-flawless-brightening-concealer,2026-12-31,https://www.elfcosmetics.com/products/flawless-brightening-concealer?Color=Tan+41+W+-+tan+with+warm+beige+undertones,200,Flawless Brightening Concealer,7.0,out of stock,price listed
+makeup-power-grip-primer,2026-12-31,https://www.elfcosmetics.com/products/power-grip-primer?Size=Regular+0.8+oz+%2F+24+ml,200,Power Grip Primer,11.0,in stock,price listed
+makeup-power-grip-matte-primer,2026-12-31,https://www.elfcosmetics.com/products/power-grip-matte-primer,200,Power Grip Matte Primer,11.0,in stock,price listed
+makeup-liquid-poreless-putty-primer,2026-12-31,https://www.elfcosmetics.com/products/liquid-poreless-putty-primer,200,Liquid Poreless Putty Primer,11.0,in stock,price listed
+makeup-poreless-putty-primer,2026-12-31,https://www.elfcosmetics.com/products/poreless-putty-primer,200,Poreless Putty Primer,11.0,in stock,price listed
+makeup-power-grip-dewy-setting-spray,2026-12-31,https://www.elfcosmetics.com/products/power-grip-dewy-setting-spray,200,Power Grip Dewy Setting Spray,11.0,in stock,price listed
+makeup-stay-all-night-micro-fine-setting-mist,2026-12-31,https://www.elfcosmetics.com/products/stay-all-night-micro-fine-setting-mist,200,Stay All Night Micro-Fine Setting Mist,11.0,in stock,price listed
+makeup-matte-magic-mist-set-small,2026-12-31,https://www.elfcosmetics.com/products/matte-magic-mist-set-small,200,Matte Magic Mist & Set,7.0,in stock,price listed
+makeup-dewy-coconut-setting-mist,2026-12-31,https://www.elfcosmetics.com/products/dewy-coconut-setting-mist,200,Dewy Coconut Setting Mist,11.0,in stock,price listed
+body-the-energizer-mandelic-acid-body-wash,2026-12-31,https://naturium.com/products/the-energizer-mandelic-acid-body-wash,not checked,,,unknown,unverified
+body-the-revealer-sulfur-body-wash,2026-12-31,https://naturium.com/products/the-revealer-sulfur-body-wash,not checked,,,unknown,unverified
+body-the-perfector-salicylic-acid-body-wash,2026-12-31,https://naturium.com/products/the-perfector-salicylic-acid-body-wash,not checked,,,unknown,unverified
+body-the-multi-vitamin-daily-nutrients-body-wash,2026-12-31,https://naturium.com/products/the-multi-vitamin-daily-nutrients-body-wash,not checked,,,unknown,unverified
+body-the-multi-peptide-advanced-body-wash,2026-12-31,https://naturium.com/products/the-multi-peptide-advanced-body-wash,not checked,,,unknown,unverified
+body-the-purifier-niacinamide-serum-body-wash,2026-12-31,https://naturium.com/products/the-purifier-niacinamide-serum-body-wash,not checked,,,unknown,unverified
+body-the-glow-getter-multi-oil-body-butter-travel-size,2026-12-31,https://naturium.com/products/the-glow-getter-multi-oil-body-butter-travel-size,not checked,,,unknown,unverified
+body-the-glow-getter-multi-oil-body-wash-travel-size,2026-12-31,https://naturium.com/products/the-glow-getter-multi-oil-body-wash-travel-size,not checked,,,unknown,unverified
+body-vanilla-cashmere-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/vanilla-cashmere-body-lotion,429,,,unknown,unverified
+body-vanilla-cashmere-shimmer-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/vanilla-cashmere-shimmer-body-lotion,not checked,,,unknown,unverified
+body-cotton-candy-fleur-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/cotton-candy-fleur-body-lotion,not checked,,,unknown,unverified
+body-cotton-candy-fleur-travel-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/cotton-candy-fleur-travel-body-lotion,not checked,,,unknown,unverified
+body-cozy-comfort-travel-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/cozy-comfort-travel-body-lotion,not checked,,,unknown,unverified
+body-frosted-plum-amber-travel-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/frosted-plum-amber-travel-body-lotion,not checked,,,unknown,unverified
+body-toasted-marshmallow-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/toasted-marshmallow-body-lotion,not checked,,,unknown,unverified
+body-beach-waves-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/beach-waves-body-lotion,not checked,,,unknown,unverified
+body-strawberry-dream-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/strawberry-dream-body-lotion,not checked,,,unknown,unverified
+body-fresh-and-cozy-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/fresh-and-cozy-body-lotion,not checked,,,unknown,unverified
+body-pink-champagne-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/pink-champagne-body-lotion,not checked,,,unknown,unverified
+body-pomegranate-raspberry-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/pomegranate-raspberry-body-lotion,not checked,,,unknown,unverified
+body-pistachio-body-lotion,2026-12-31,https://evolutionofsmooth.com/products/pistachio-body-lotion,not checked,,,unknown,unverified
+hair-curl-charisma-rice-amino-shea-curl-defining-conditioner,2026-12-31,https://www.briogeohair.com/products/curl-charisma-rice-amino-shea-curl-defining-conditioner,200,Curl Charisma Rice Amino + Shea Curl Defining Conditioner,28.0,in stock,price listed
+hair-farewell-frizz-rosarco-milk-leave-in-conditioning-spray,2026-12-31,https://www.briogeohair.com/products/farewell-frizz-rosarco-milk-leave-in-conditioning-spray,200,Farewell Frizz Rosarco Milk Leave-in Conditioning Spray | Leave In Conditioner,25.0,in stock,price listed
+hair-superfoods-kale-apple-replenishing-conditioner,2026-12-31,https://www.briogeohair.com/products/superfoods-kale-apple-replenishing-conditioner,200,Superfoods Kale + Apple Replenishing Superfood Conditioner,30.0,in stock,price listed
+hair-superfoods-banana-coconut-nourishing-conditioner,2026-12-31,https://www.briogeohair.com/products/superfoods-banana-coconut-nourishing-conditioner,200,Superfoods Banana + Coconut Nourishing Conditioner,30.0,in stock,price listed
+hair-farewell-frizz-smoothing-conditioner,2026-12-31,https://www.briogeohair.com/products/farewell-frizz-smoothing-conditioner,200,Farewell Frizz Smoothing Conditioner,28.0,in stock,price listed
+hair-be-gentle-be-kind-aloe-oat-milk-ultra-soothing-conditioner,2026-12-31,https://www.briogeohair.com/products/be-gentle-be-kind-aloe-oat-milk-ultra-soothing-conditioner,200,"Be Gentle, Be Kind Aloe + Oat Milk Ultra Soothing Conditioner",28.0,in stock,price listed
+hair-briogeo-superfoods-mango-cherry-balancing-conditioner,2026-12-31,https://www.briogeohair.com/products/briogeo-superfoods-mango-cherry-balancing-conditioner,200,Briogeo Superfoods™ Mango + Cherry Balancing Conditioner,30.0,in stock,price listed
+hair-curl-charisma-leave-in,2026-12-31,https://www.briogeohair.com/products/curl-charisma-leave-in,200,Curl Charisma™ Rice Amino + Avocado Leave-In Defining Creme,24.0,out of stock,price listed
+hair-curl-charisma-rice-amino-quinoa-frizz-control-gel,2026-12-31,https://www.briogeohair.com/products/curl-charisma-rice-amino-quinoa-frizz-control-gel,200,Curl Charisma™ Rice Amino + Quinoa Frizz Control Gel,24.0,out of stock,price listed
+hair-curl-charisma-rice-amino-avocado-hydrating-shampoo,2026-12-31,https://www.briogeohair.com/products/curl-charisma-rice-amino-avocado-hydrating-shampoo,200,Curl Charisma™ Rice Amino + Avocado Hydrating Shampoo,28.0,out of stock,price listed
+hair-farewell-frizz-blow-dry-perfection-heat-protectant-creme,2026-12-31,https://www.briogeohair.com/products/farewell-frizz-blow-dry-perfection-heat-protectant-creme,200,Farewell Frizz Blow Dry Perfection & Heat Protectant Crème,26.0,out of stock,price listed
+hair-farewell-frizz-smoothing-shampoo,2026-12-31,https://www.briogeohair.com/products/farewell-frizz-smoothing-shampoo,200,Farewell Frizz Smoothing Shampoo,28.0,in stock,price listed
+hair-scalp-revival-charcoal-biotin-dry-shampoo,2026-12-31,https://www.briogeohair.com/products/scalp-revival-charcoal-biotin-dry-shampoo,200,Scalp Revival Charcoal + Biotin Dry Shampoo,25.0,in stock,price listed
+hair-scalp-revival-charcoal-tea-tree-scalp-treatment,2026-12-31,https://www.briogeohair.com/products/scalp-revival-charcoal-tea-tree-scalp-treatment,200,Scalp Revival Charcoal + Tea Tree Scalp Treatment,22.5,in stock,updated
+hair-scalp-revival-charcoal-tea-tree-cooling-hydration-scalp-mask,2026-12-31,https://www.briogeohair.com/products/scalp-revival-charcoal-tea-tree-cooling-hydration-scalp-mask,200,Scalp Revival Charcoal + Tea Tree Cooling Hydration Scalp Mask,28.9,out of stock,review variant
+hair-scalp-revival-charcoal-tea-tree-buildup-detox-spray,2026-12-31,https://www.briogeohair.com/products/scalp-revival-charcoal-tea-tree-buildup-detox-spray,200,Scalp Revival Charcoal + Tea Tree Buildup Detox Spray,26.0,in stock,price listed
+hair-style-treat-yuzu-plum-oil-4-in-1-weightless-hair-oil,2026-12-31,https://www.briogeohair.com/products/style-treat-yuzu-plum-oil-4-in-1-weightless-hair-oil,200,4-in-1 Weightless Hair Oil,28.0,out of stock,price listed
+hair-style-treat-supreme-shine-strengthening-oil,2026-12-31,https://www.briogeohair.com/products/style-treat-supreme-shine-strengthening-oil,200,Supreme Shine Strengthening Oil,28.0,in stock,price listed
+hair-style-treat-dry-shampoo-puff,2026-12-31,https://www.briogeohair.com/products/style-treat-dry-shampoo-puff,200,Style + Treat™ Dry Shampoo Puff-Translucent,28.0,in stock,price listed
+hair-style-treat-dry-shampoo-puff-tinted,2026-12-31,https://www.briogeohair.com/products/style-treat-dry-shampoo-puff-tinted,200,Style + Treat™ Dry Shampoo Puff-Tinted,28.0,in stock,price listed
+hair-dont-despair-repair-mist,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-mist,200,"Don't Despair, Repair! Miracle Mist Bonding Leave-In Conditioner",32.0,in stock,price listed
+hair-dont-despair-repair-vanilla-birthday-cake-deep-conditioning-mask,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-vanilla-birthday-cake-deep-conditioning-mask,200,"Don’t Despair, Repair!™ Vanilla Birthday Cake Deep Conditioning Mask",39.0,in stock,price listed
+hair-dont-despair-repair-rich-rice-water-shampoo-concentrate,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-rich-rice-water-shampoo-concentrate,200,"Don't Despair, Repair!™ Rich Rice Water Shampoo Concentrate with Key",42.0,in stock,price listed
+hair-dont-despair-repair-strengthening-treatment-oil,2026-12-31,https://www.briogeohair.com/products/dont-despair-repair-strengthening-treatment-oil,200,"Don't Despair, Repair! Strengthening Treatment Oil",30.0,in stock,price listed
+fragrance-airy-linens,2026-12-31,https://dossier.co/products/airy-linens,200,Airy Linens,44.1,out of stock,review variant
+fragrance-ambery-vanilla,2026-12-31,https://dossier.co/products/ambery-vanilla,200,Ambery Vanilla,26.1;44.1;52.2;78.3;88.2,in stock,review variant
+fragrance-berry-daydream,2026-12-31,https://dossier.co/products/berry-daydream,200,Berry Daydream,44.1,in stock,updated
+fragrance-blue-breeze,2026-12-31,https://dossier.co/products/blue-breeze,200,Blue Breeze,35.1,in stock,updated
+fragrance-free-the-musk,2026-12-31,https://dossier.co/products/free-the-musk,200,Free the Musk,35.1,in stock,updated
+fragrance-golden-rum-amber,2026-12-31,https://dossier.co/products/golden-rum-amber,200,Golden Rum & Amber,35.1,in stock,updated
+fragrance-green-lush,2026-12-31,https://dossier.co/products/green-lush,200,Green Lush,35.1,in stock,updated
+fragrance-marshmallow-mood,2026-12-31,https://dossier.co/products/marshmallow-mood,200,Marshmallow Mood,44.1,in stock,updated
+fragrance-milky-white,2026-12-31,https://dossier.co/products/milky-white,200,Milky White,35.1,in stock,updated
+fragrance-neroli-romance,2026-12-31,https://dossier.co/products/neroli-romance,200,Neroli Romance,35.1,in stock,updated
+fragrance-pink-blossom,2026-12-31,https://dossier.co/products/pink-blossom,200,Pink Blossom,35.1,in stock,updated
+fragrance-pistachio-swirl,2026-12-31,https://dossier.co/products/pistachio-swirl,200,Pistachio Swirl,44.1,in stock,updated
+fragrance-rose-basil-bliss,2026-12-31,https://dossier.co/products/rose-basil-bliss,200,Rose & Basil Bliss,35.1,in stock,updated
+fragrance-sage-black-tea-renew,2026-12-31,https://dossier.co/products/sage-black-tea-renew,200,Sage & Black Tea Renew,35.1,in stock,updated
+fragrance-vanilla-dreamer,2026-12-31,https://dossier.co/products/vanilla-dreamer,200,Vanilla Dreamer,44.1,in stock,updated
+fragrance-vanilla-flirt,2026-12-31,https://dossier.co/products/vanilla-flirt,200,Vanilla Flirt,44.1,in stock,updated
+fragrance-vanilla-rebel,2026-12-31,https://dossier.co/products/vanilla-rebel,200,Vanilla Rebel,44.1,in stock,updated
+fragrance-vanilla-tease,2026-12-31,https://dossier.co/products/vanilla-tease,200,Vanilla Tease,44.1,in stock,updated
+fragrance-zest-for-life,2026-12-31,https://dossier.co/products/zest-for-life,200,Zest for Life,35.1,out of stock,review variant
+skincare-retinol-03-emulsion-100751,2026-12-31,https://theordinary.com/en-us/retinol-03-emulsion-100751.html,200,Retinol 0.3% Emulsion,9.5,in stock,price listed
+skincare-ha-asiaticoside-lip-plumping-treatment-100750,2026-12-31,https://theordinary.com/en-us/ha-asiaticoside-lip-plumping-treatment-100750.html,200,HA + Asiaticoside Lip Treatment,9.9,in stock,price listed
+skincare-niacinamide-10-zinc-1-serum-100436,2026-12-31,https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html,200,Niacinamide 10% + Zinc 1%,6.0,in stock,price listed
+skincare-glycolic-acid-7-exfoliating-toner-100418,2026-12-31,https://theordinary.com/en-us/glycolic-acid-7-exfoliating-toner-100418.html,200,Glycolic Acid 7% Exfoliating Toner,9.0,in stock,price listed
+skincare-multi-peptide-copper-peptides-1-serum-100625,2026-12-31,https://theordinary.com/en-us/multi-peptide-copper-peptides-1-serum-100625.html,200,Multi-Peptide + Copper Peptides 1% Serum,32.0,in stock,price listed
+hair-multi-peptide-serum-for-hair-density-hair-scalp-treatment-100434,2026-12-31,https://theordinary.com/en-us/multi-peptide-serum-for-hair-density-hair-scalp-treatment-100434.html,200,Multi-Peptide Serum for Hair Density,24.0,in stock,price listed
+skincare-caffeine-solution-5-egcg-eye-serum-100412,2026-12-31,https://theordinary.com/en-us/caffeine-solution-5-egcg-eye-serum-100412.html,200,Caffeine Solution 5% + EGCG Eye Serum,9.2,in stock,price listed
+skincare-caffeine-escin-energizing-face-serum-100743,2026-12-31,https://theordinary.com/en-us/caffeine-escin-energizing-face-serum-100743.html,200,Caffeine 3% + Escin 1% Face Serum,9.0,in stock,price listed
+skincare-volufiline-92-pal-isoleucine-1pct-plumping-serum-100724,2026-12-31,https://theordinary.com/en-us/volufiline-92-pal-isoleucine-1pct-plumping-serum-100724.html,200,Volufiline 92% + Pal-Isoleucine 1%,21.4,in stock,price listed
+skincare-glucoside-foaming-face-cleanser-100616,2026-12-31,https://theordinary.com/en-us/glucoside-foaming-face-cleanser-100616.html,200,Glucoside Foaming Cleanser,6.6,in stock,price listed
+makeup-maxx-set-brow-gel,2026-12-31,https://www.elfcosmetics.com/products/maxx-set-brow-gel,200,Maxx Set Brow Gel,7.0,in stock,price listed
+makeup-one-mist-wonder-waterproof-setting-spray,2026-12-31,https://www.elfcosmetics.com/products/one-mist-wonder-waterproof-setting-spray,200,One-Mist Wonder Waterproof Setting Spray,11.0,in stock,price listed
+makeup-powder-surge-waterproof-setting-powder,2026-12-31,https://www.elfcosmetics.com/products/powder-surge-waterproof-setting-powder,200,Powder Surge Waterproof Setting Powder,10.0,in stock,price listed
+makeup-shadowbounce-cream-eyeshadow,2026-12-31,https://www.elfcosmetics.com/products/shadowbounce-cream-eyeshadow,200,Shadowbounce Cream Eyeshadow,8.0,in stock,price listed
+makeup-halo-glow-serum-primer,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-serum-primer,200,Halo Glow Serum Primer,12.0,in stock,price listed
+makeup-camo-secret-hiding-pot-concealer,2026-12-31,https://www.elfcosmetics.com/products/camo-secret-hiding-pot-concealer,200,Camo Secret Hiding Pot Concealer,8.0,in stock,price listed
+makeup-halo-glow-blushlighter,2026-12-31,https://www.elfcosmetics.com/products/halo-glow-blushlighter,200,Halo Glow Blushlighter,11.0,in stock,price listed
+skincare-barrier-goals-milky-toner,2026-12-31,https://www.elfcosmetics.com/products/barrier-goals-milky-toner,200,Barrier Goals Milky Toner,13.0,in stock,price listed
+skincare-thirst-burst-moisturizing-fluid,2026-12-31,https://www.elfcosmetics.com/products/thirst-burst-moisturizing-fluid,200,Thirst Burst Moisturizing Fluid,14.0,in stock,price listed
+skincare-bright-appeel-daily-peel-pads,2026-12-31,https://www.elfcosmetics.com/products/bright-appeel-daily-peel-pads,200,Bright Appeel Daily Peel Pads,15.0,in stock,price listed
