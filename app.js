@@ -451,11 +451,13 @@
   }
 
   function greet() {
-    document.querySelector(".hero .eyebrow").textContent =
+    const tagline = document.querySelector(".hero .eyebrow");
+    if (tagline) tagline.textContent =
       personal.name
         ? `A space for you, ${personal.name}`
         : "Beauty chosen with you in mind";
-    document.querySelector("#hero-sign-in").hidden = Boolean(personal.name);
+    const signInHint = document.querySelector("#hero-sign-in");
+    if (signInHint) signInHint.hidden = Boolean(personal.name);
   }
 
   greet();
