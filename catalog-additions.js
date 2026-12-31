@@ -947,3 +947,23 @@ const softGlamConcealerShades = {
   deep: [["50 Deep Warm", "#965a36"], ["51 Deep Cool", "#9b582d"], ["52 Deep Cool", "#7c442b"], ["53 Deep Neutral", "#89532f"], ["54 Deep Neutral", "#7c4b2b"], ["55 Deep Neutral", "#784228"]],
   rich: [["60 Rich Cool", "#663723"], ["61 Rich Cool", "#633827"], ["62 Rich Warm", "#693d22"], ["63 Rich Warm", "#5d3625"], ["64 Rich Neutral", "#52362a"], ["65 Rich Neutral", "#4e2d24"]],
 };
+
+// Keep discontinued or unavailable items accessible in saved collections.
+const unavailableProducts = new Set([
+  "skincare-pure-skin-cleanser",
+  "hair-style-treat-yuzu-plum-oil-hair-styling-texture-foam",
+  "hair-dont-despair-repair-super-moisture-shampoo-8-oz",
+  "fragrance-woody-oakmoss",
+  "fragrance-woody-ginger",
+  "skincare-holy-hydration-hydrating-serum",
+  "skincare-pure-skin-moisturizer",
+  "makeup-flawless-brightening-concealer",
+  "hair-curl-charisma-leave-in",
+  "hair-curl-charisma-rice-amino-quinoa-frizz-control-gel",
+  "hair-curl-charisma-rice-amino-avocado-hydrating-shampoo",
+  "hair-farewell-frizz-blow-dry-perfection-heat-protectant-creme",
+  "hair-scalp-revival-charcoal-tea-tree-cooling-hydration-scalp-mask",
+  "hair-style-treat-yuzu-plum-oil-4-in-1-weightless-hair-oil",
+  "fragrance-airy-linens",
+  "fragrance-zest-for-life"
+]);

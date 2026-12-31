@@ -502,9 +502,13 @@
     return product.tags || tags[product.id] || [];
   }
 
+  function unavailable(product) {
+    return typeof unavailableProducts !== "undefined" && unavailableProducts.has(product.id);
+  }
+
   function productsForSelection() {
     return catalog.filter(product =>
-      product.category === preferences.category &&
+      !unavailable(product) && product.category === preferences.category &&
       (preferences.type === "Any" || product.type === preferences.type)
     );
   }
@@ -1142,7 +1146,7 @@
     ].filter(Boolean) : [];
     const savedShades = shadeVariants(product.id).filter(([name]) => personal.shades[product.id]?.includes(name));
 
-    const ownedHint = ownershipHint(product);
+    const ownedHint = unavailable(product) ? "Out of stock at last check" : ownershipHint(product);
     const key = (inShelf ? "shelf-" : "result-") + product.id;
     const tool = (id, text) => `<button type="button" class="text-button" data-panel
       aria-expanded="false" aria-controls="${key}-${id}">${text}</button>`;
@@ -1296,7 +1300,7 @@
   }
   function buildMoodLook(mood, budget) {
     const candidates = [...catalog, ...ownedExtras()].filter(p => p.category === "makeup" &&
-      ratingFor(p)?.rating !== "pass" && (!ownedOnly.checked || lookCost(p) === 0));
+      (!unavailable(p) || lookCost(p) === 0) && ratingFor(p)?.rating !== "pass" && (!ownedOnly.checked || lookCost(p) === 0));
     const groups = mood.slots.map(([type, descriptions, rules]) => candidates
       .filter(product => product.category === "makeup" && product.type === type &&
         !personal.hidden.includes(product.id))
@@ -2297,6 +2301,7 @@
 
   function explainProduct(p) {
     const parts = [];
+    if (unavailable(p)) parts.push("Out of stock at last check");
     const score = routineScore(p);
     if (score === 1) parts.push("You rated this Love");
     if (score === -1) parts.push("You rated this Not for me");
@@ -2309,7 +2314,7 @@
   }
 
   function alternatives(p) {
-    return catalog.filter(q => q !== p && q.category === p.category && q.type === p.type &&
+    return catalog.filter(q => q !== p && !unavailable(q) && q.category === p.category && q.type === p.type &&
       !personal.hidden.includes(q.id) && ratingFor(q)?.rating !== "pass")
       .map(q => ({ q, shared: sharedFeatures(p, q),
         affinity: routineScore(q) - feedbackPenalty(q) + Number(q.category === preferences.category && matchesPreference(q)) }))
@@ -2373,10 +2378,10 @@
     let drops = 0;
     watchItems.innerHTML = Object.entries(watches).map(([id,price]) => {
       const p = byId.get(id);
-      const lower = p.price < price;
+      const lower = !unavailable(p) && p.price < price;
       if (lower) drops++;
       return `<article><strong>${E(productName(p))}</strong>
-        <p class="small ${lower ? "price-drop" : ""}">${lower ? "Price dropped · " : ""}${moodPrice.format(p.price)} now · ${moodPrice.format(price)} when tracked</p>
+        <p class="small ${lower ? "price-drop" : ""}">${lower ? "Price dropped · " : ""}${unavailable(p) ? "Unavailable at last check" : moodPrice.format(p.price) + " now"} · ${moodPrice.format(price)} when tracked</p>
         <div class="compare-actions"><button class="text-button" data-compare="${E(id)}">Compare</button>
         <button class="text-button" data-watch="${E(id)}">Stop tracking</button></div></article>`;
     }).join("") || '<p class="small">Choose Track price when comparing products.</p>';
