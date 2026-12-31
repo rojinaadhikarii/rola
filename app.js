@@ -965,7 +965,7 @@
           <span>$5</span><span>$150</span>
         </div>
 
-        <p class="small">Your account saves your preferences. Edit your name and photo in Your profile.</p>
+        <p class="small">${ready() ? "Your preferences save to your profile." : "Sign in to save preferences and favorites."}</p>
       `;
     }
 
@@ -990,11 +990,6 @@
   };
 
   begin = function (category, refining = false) {
-    if (!accountController?.ready()) {
-      if (accountController) accountController.request(() => begin(category, refining));
-      else notify('Sign-in is connecting. Please try again in a moment.');
-      return;
-    }
     if (category && category !== preferences.category) {
       preferences.category = category;
       preferences.type = "Any";
@@ -1198,8 +1193,8 @@
           <div class="product-tools">
             ${tool("info", "Details")}
             <button type="button" class="text-button" data-compare="${E(product.id)}">Compare</button>
-            ${tool("notes", personal.notes[product.id] ? "My note" : "Add note")}
-            ${tool("feedback", "Not for me")}
+            ${ready() ? tool("notes", personal.notes[product.id] ? "My note" : "Add note") : ""}
+            ${ready() ? tool("feedback", "Not for me") : ""}
           </div>
           <div class="product-panel" id="${key}-info" hidden>
             ${!inShelf && matchLabels.length ? `<p>${[...new Set(matchLabels)].map(E).join(" · ")}</p>` : ""}
@@ -1679,7 +1674,6 @@
   });
 
   document.querySelector("#summary").addEventListener("change", event => {
-    if (!ready()) return;
     const field = event.target;
     const { name, value } = field;
     const retainFocus = document.activeElement === field;
@@ -2037,6 +2031,10 @@
       return;
     }
 
+    if ((button.dataset.hide || button.dataset.note) && !ready()) {
+      openAccount();
+      return;
+    }
     if (button.dataset.hide) {
       if (customLook) customLook.scores = null;
       if (!ready()) return;
